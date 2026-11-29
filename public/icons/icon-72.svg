@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72">
+  <defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#8b45f7"/><stop offset="100%" stop-color="#6366f1"/>
+  </linearGradient></defs>
+  <rect width="72" height="72" rx="15.84" fill="url(#g)"/>
+  <text x="36" y="46.44" font-family="Arial" font-size="29" font-weight="900"
+    text-anchor="middle" fill="#fff">A</text>
+  <text x="56.160000000000004" y="23.04" font-family="Arial" font-size="9"
+    text-anchor="middle" fill="#ffd23f">✦</text>
+</svg>

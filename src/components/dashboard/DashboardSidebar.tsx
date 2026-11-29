@@ -67,10 +67,11 @@ export default function DashboardSidebar({ role }: { role: string }) {
 
   return (
     <>
-    {/* Mobile bottom navigation */}
+    {/* Mobile bottom navigation — safe-area aware, 44px+ touch targets */}
     <nav
-      aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 flex justify-around overflow-x-auto border-t-2 border-brand-100 bg-white py-2 lg:hidden"
+      aria-label="Main navigation"
+      className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t-2 border-brand-100 bg-white/95 backdrop-blur-sm lg:hidden"
+      style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
       {(role === "STUDENT"
         ? nav.filter((n) => ["/dashboard", "/dashboard/play", "/dashboard/stories", "/dashboard/art", "/dashboard/fun"].includes(n.href))
@@ -81,13 +82,15 @@ export default function DashboardSidebar({ role }: { role: string }) {
           <Link
             key={item.href}
             href={item.href}
+            aria-current={active ? "page" : undefined}
             className={cn(
-              "flex flex-col items-center gap-0.5 px-2 text-[11px] font-bold",
-              active ? "text-brand-600" : "text-gray-500"
+              "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-bold transition-colors",
+              "min-h-[56px]", // 44px touch target + padding
+              active ? "text-brand-600" : "text-gray-500 hover:text-gray-700"
             )}
           >
-            <item.icon className="h-5 w-5" />
-            {item.label}
+            <item.icon className={cn("h-6 w-6 transition-transform", active && "scale-110")} />
+            <span className="leading-none">{item.label}</span>
           </Link>
         );
       })}

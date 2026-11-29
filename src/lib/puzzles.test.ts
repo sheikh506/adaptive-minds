@@ -16,7 +16,7 @@ import {
   shuffle,
   type Level,
 } from "./puzzles";
-import { bestVoice, scoreVoice, pick, CHEERS, GENTLE_RETRIES, GREETINGS, THANKS } from "./voice-style";
+import { bestVoice, scoreVoice, pick, prepareSpeech, CHEERS, GENTLE_RETRIES, GREETINGS, THANKS } from "./voice-style";
 import { layoutScene, splitEmoji, BACKDROPS } from "./scene";
 import { STORIES } from "./storybook";
 import { stickerById } from "./stickers";
@@ -166,6 +166,15 @@ describe("friendly voice", () => {
     ];
     expect(bestVoice(voices)?.name).toBe("Google UK English Female");
     expect(bestVoice([{ name: "Thomas", lang: "fr-FR" }])).toBeUndefined();
+  });
+
+  it("prefers neural voices over legacy ones, and the requested accent", () => {
+    expect(scoreVoice("Microsoft Jenny Online (Natural)", "en-US")).toBeGreaterThan(scoreVoice("Microsoft Zira Desktop", "en-US"));
+    expect(scoreVoice("Plain", "en-GB", "en-GB")).toBeGreaterThan(scoreVoice("Plain", "en-US", "en-GB"));
+  });
+
+  it("cleans text so it is read like a person would", () => {
+    expect(prepareSpeech("Look 🐶 — a *big* dog...  Wow !")).toBe("Look, a big dog, Wow!");
   });
 });
 

@@ -78,13 +78,14 @@ function build(
   title: string,
   seedBase: number,
   plan: Record<number, ((r: Rand) => Q)[]>,
-  helper: string
+  helper: string,
+  perLevel: number = PER_LEVEL
 ): SeedExercise[] {
   const out: SeedExercise[] = [];
   for (let level = 1; level <= 10; level++) {
     const gens = plan[level];
     const seen = new Set<string>();
-    for (let i = 1; i <= PER_LEVEL; i++) {
+    for (let i = 1; i <= perLevel; i++) {
       let q: Q | null = null;
       let rand: Rand = rng(seedBase + level * 1000 + i);
       for (let attempt = 0; attempt < 120; attempt++) {
@@ -423,4 +424,230 @@ export function generateMatterEnergy(): SeedExercise[] {
     classifyQ(MAGNET, (c) => `is ${c}`),
   ];
   return build("sc-me", "topic-matter-energy", "Wonder Workshop", 620_000, plan((t) => factQ(MATTER_FACTS, t), classify), "Volt");
+}
+
+// ─── Extra fact banks ────────────────────────────────────────────────────────
+// Added after the first release. They are built separately (ids "sc-li-x-…", "sc-es-x-…", "sc-me-x-…") so the
+// ids of the original questions keep pointing at the same questions, and children's history stays valid.
+
+const EXTRA_PER_LEVEL = 8;
+
+function extraPlan(facts: Fact[]): Record<number, ((r: Rand) => Q)[]> {
+  const out: Record<number, ((r: Rand) => Q)[]> = {};
+  for (let level = 1; level <= 10; level++) out[level] = [factQ(facts, TIERS[level])];
+  return out;
+}
+
+const LIFE_FACTS_EXTRA: Fact[] = [
+  // tier 1
+  ["Which animal says 'moo'?", "A cow", ["A duck", "A sheep", "A cat"], 1],
+  ["What do we call a baby duck?", "Duckling", ["Cub", "Calf", "Foal"], 1],
+  ["Which animal has a long trunk?", "Elephant", ["Lion", "Rabbit", "Frog"], 1],
+  ["Which animal hops and says 'ribbit'?", "Frog", ["Cow", "Bird", "Snail"], 1],
+  ["What do seeds grow into?", "Plants", ["Rocks", "Shoes", "Clouds"], 1],
+  ["Which body part helps us walk?", "Legs", ["Ears", "Eyes", "Hair"], 1],
+  ["Which animal gives us wool?", "Sheep", ["Hen", "Fish", "Dog"], 1],
+  ["What do we call a baby cow?", "Calf", ["Kitten", "Chick", "Puppy"], 1],
+  ["Which animal has a shell on its back?", "Turtle", ["Rabbit", "Horse", "Duck"], 1],
+  ["What should we drink to stay healthy?", "Water", ["Paint", "Sand", "Glue"], 1],
+  ["Which animal lives in a hive?", "Bee", ["Fish", "Horse", "Owl"], 1],
+  ["What do we use our mouth to do?", "Eat and talk", ["See colours", "Hear music", "Smell flowers"], 1],
+  // tier 2
+  ["What do we call the green part of a plant that catches sunlight?", "Leaf", ["Root", "Seed", "Petal"], 2],
+  ["Which animal can fly and hunts at night?", "Owl", ["Cow", "Pig", "Duck"], 2],
+  ["Which bird cannot fly and lives in cold places?", "Penguin", ["Eagle", "Parrot", "Robin"], 2],
+  ["How many legs does a dog have?", "4", ["2", "6", "8"], 2],
+  ["What do fish use to breathe underwater?", "Gills", ["Lungs", "Wings", "Whiskers"], 2],
+  ["What do we call the hard covering of an egg?", "Shell", ["Skin", "Fur", "Scale"], 2],
+  ["Which animal carries its home on its back?", "Snail", ["Dog", "Bird", "Cat"], 2],
+  ["What do healthy teeth help us do?", "Chew food", ["Hear sounds", "See colours", "Smell flowers"], 2],
+  ["Which part of the body helps us feel things?", "Skin", ["Hair", "Nails", "Teeth"], 2],
+  ["Which of these is a mammal that lives in the sea?", "Whale", ["Shark", "Crab", "Octopus"], 2],
+  ["What do young plants need before they can sprout?", "Water", ["Sweets", "Plastic", "Stones"], 2],
+  ["Which animal is famous for building dams?", "Beaver", ["Eagle", "Snake", "Spider"], 2],
+  // tier 3
+  ["Which part of a flower attracts insects with its bright colour?", "Petals", ["Roots", "Stem", "Seeds"], 3],
+  ["What is the green substance in leaves that captures sunlight?", "Chlorophyll", ["Pollen", "Nectar", "Sap"], 3],
+  ["Which bones protect our brain?", "The skull", ["The ribs", "The spine", "The pelvis"], 3],
+  ["Which bones protect our heart and lungs?", "The ribs", ["The skull", "The spine", "The jaw"], 3],
+  ["What do we call a baby frog?", "Tadpole", ["Cub", "Kit", "Pup"], 3],
+  ["Which animal group lays eggs and has dry scales?", "Reptiles", ["Mammals", "Amphibians", "Birds"], 3],
+  ["What is it called when a seed starts to grow?", "Germination", ["Migration", "Evaporation", "Hibernation"], 3],
+  ["Which nutrient helps build strong muscles?", "Protein", ["Sugar", "Salt", "Soda"], 3],
+  ["Which mineral helps build strong bones and teeth?", "Calcium", ["Sugar", "Salt", "Iron"], 3],
+  ["Which organ do we use to taste?", "Tongue", ["Nose", "Ears", "Eyes"], 3],
+  ["What do we call the young of an insect that looks like a worm?", "Larva", ["Egg", "Adult", "Seed"], 3],
+  ["What helps a fish swim?", "Fins", ["Wings", "Paws", "Horns"], 3],
+  // tier 4
+  ["Which part of a flower becomes the fruit?", "Ovary", ["Petal", "Sepal", "Stem"], 4],
+  ["Which group of animals is cold-blooded?", "Reptiles", ["Birds", "Mammals", "Humans"], 4],
+  ["What do we call animals that are active at night?", "Nocturnal", ["Diurnal", "Aquatic", "Migratory"], 4],
+  ["What do we call animals that are active during the day?", "Diurnal", ["Nocturnal", "Aquatic", "Extinct"], 4],
+  ["What do we call a species that has completely died out?", "Extinct", ["Endangered", "Wild", "Native"], 4],
+  ["Which organ filters waste from our blood to make urine?", "Kidneys", ["Lungs", "Heart", "Stomach"], 4],
+  ["Which tiny tubes carry blood around the body?", "Blood vessels", ["Nerves", "Bones", "Muscles"], 4],
+  ["What is the main job of roots?", "Take in water and hold the plant in place", ["Make seeds", "Catch sunlight", "Attract bees"], 4],
+  ["What do we call the moving of pollen from one flower to another?", "Pollination", ["Germination", "Migration", "Evaporation"], 4],
+  ["Which type of animal has a beak and lays eggs?", "Bird", ["Fish", "Mammal", "Insect"], 4],
+  ["Why do many leaves change colour in autumn?", "The green chlorophyll breaks down", ["They get too much water", "Animals paint them", "The soil gets hot"], 4],
+  ["What do we call a living thing's ability to change over time to survive?", "Adaptation", ["Migration", "Hibernation", "Digestion"], 4],
+  // tier 5
+  ["What process do cells use to release energy from food?", "Respiration", ["Photosynthesis", "Digestion", "Evaporation"], 5],
+  ["What molecule carries genetic information in living things?", "DNA", ["ATP", "Starch", "Fat"], 5],
+  ["What do we call the process by which living things change over many generations?", "Evolution", ["Migration", "Pollination", "Respiration"], 5],
+  ["Which blood cells help fight germs?", "White blood cells", ["Red blood cells", "Nerve cells", "Skin cells"], 5],
+  ["Which gas do plants give out during photosynthesis?", "Oxygen", ["Nitrogen", "Carbon dioxide", "Helium"], 5],
+  ["What is the basic unit of heredity passed from parent to child?", "Gene", ["Cell", "Atom", "Organ"], 5],
+  ["Which structure controls what enters and leaves a cell?", "Cell membrane", ["Nucleus", "Chloroplast", "Vacuole"], 5],
+  ["What do we call a relationship where both organisms benefit?", "Mutualism", ["Parasitism", "Predation", "Competition"], 5],
+  ["Which system sends messages around the body using nerves?", "Nervous system", ["Digestive system", "Skeletal system", "Circulatory system"], 5],
+  ["What do we call all the members of one species living in an area?", "Population", ["Community", "Habitat", "Ecosystem"], 5],
+  ["What do we call the animal at the top of a food chain?", "Apex predator", ["Producer", "Decomposer", "Herbivore"], 5],
+  ["What do we call an organism that makes its own food?", "Autotroph", ["Heterotroph", "Decomposer", "Parasite"], 5],
+];
+
+const EARTH_FACTS_EXTRA: Fact[] = [
+  // tier 1
+  ["What do we call very strong wind and rain together?", "A storm", ["A rainbow", "A picnic", "A shadow"], 1],
+  ["In which season do leaves fall from the trees?", "Autumn", ["Spring", "Summer", "Winter"], 1],
+  ["Which season has the hottest days?", "Summer", ["Winter", "Autumn", "Spring"], 1],
+  ["What do we call a big, soft white thing in the sky?", "A cloud", ["A kite", "A star", "A bird"], 1],
+  ["What do flowers do in spring?", "Bloom", ["Freeze", "Melt", "Hide"], 1],
+  ["What do we sometimes see in the sky after rain and sunshine?", "A rainbow", ["A volcano", "A snowman", "A comet"], 1],
+  ["What is snow?", "Frozen water that falls from clouds", ["Hot sand", "Cold glass", "White paint"], 1],
+  ["What do we call the ground where plants grow?", "Soil", ["Sky", "Cloud", "Wind"], 1],
+  ["What do we call a very tall hill?", "A mountain", ["A puddle", "A pond", "A beach"], 1],
+  ["What do we call the large area of salty water?", "The sea", ["A puddle", "A bathtub", "A glass"], 1],
+  ["What do we use an umbrella for?", "To keep dry in the rain", ["To dig holes", "To catch fish", "To paint walls"], 1],
+  ["What do we call a mountain that shoots out hot lava?", "A volcano", ["A river", "A lake", "A beach"], 1],
+  // tier 2
+  ["What do we call the Moon when it looks like a whole circle?", "Full moon", ["New moon", "Crescent", "Quarter"], 2],
+  ["What do we call a group of stars that makes a picture in the sky?", "A constellation", ["A galaxy", "A comet", "A planet"], 2],
+  ["What do we call a ball of ice and dust with a glowing tail?", "A comet", ["A planet", "A moon", "A star"], 2],
+  ["In which direction does the Sun rise?", "East", ["West", "North", "South"], 2],
+  ["In which direction does the Sun set?", "West", ["East", "North", "South"], 2],
+  ["What do we call a river of ice that moves very slowly?", "A glacier", ["A waterfall", "A volcano", "A desert"], 2],
+  ["What is lava?", "Melted rock from a volcano", ["Hot water", "Cold mud", "Dry sand"], 2],
+  ["Which season comes right after winter?", "Spring", ["Summer", "Autumn", "Midnight"], 2],
+  ["What do we call a long time with no rain?", "A drought", ["A flood", "A blizzard", "A rainbow"], 2],
+  ["What do we call water that flows in a long line across land to the sea?", "A river", ["A mountain", "A desert", "A cave"], 2],
+  ["Which planet is called Earth's twin because it is a similar size?", "Venus", ["Mars", "Mercury", "Neptune"], 2],
+  ["What is moving air that turns a windmill?", "Wind", ["Rain", "Snow", "Fog"], 2],
+  // tier 3
+  ["Which is the smallest planet in our solar system?", "Mercury", ["Mars", "Earth", "Venus"], 3],
+  ["Which force keeps the planets going around the Sun?", "Gravity", ["Friction", "Magnetism", "Sound"], 3],
+  ["What is an asteroid?", "A rocky object that orbits the Sun", ["A kind of star", "A cloud of gas", "A sea creature"], 3],
+  ["Which ocean is the coldest and lies around the North Pole?", "The Arctic Ocean", ["The Pacific Ocean", "The Indian Ocean", "The Atlantic Ocean"], 3],
+  ["What is a tsunami?", "A giant sea wave", ["A strong wind", "A hot spring", "A kind of cloud"], 3],
+  ["What do we call a storm with spinning winds over warm ocean water?", "A hurricane", ["A blizzard", "A drought", "A heat wave"], 3],
+  ["What shape is the Earth?", "A sphere (ball)", ["A cube", "A flat disc", "A triangle"], 3],
+  ["Which instrument measures air pressure?", "A barometer", ["An anemometer", "A thermometer", "A telescope"], 3],
+  ["Which tool lets us see faraway stars more clearly?", "A telescope", ["A microscope", "A thermometer", "A compass"], 3],
+  ["Which tool shows us which way is north?", "A compass", ["A telescope", "A barometer", "A ruler"], 3],
+  ["What is soil made of?", "Tiny pieces of rock and rotted plants and animals", ["Only sand", "Only water", "Plastic and glass"], 3],
+  ["What do we call hot liquid rock beneath Earth's surface?", "Magma", ["Lava", "Sand", "Ice"], 3],
+  // tier 4
+  ["Which planet spins on its side?", "Uranus", ["Mars", "Venus", "Mercury"], 4],
+  ["What is the name of Saturn's largest moon?", "Titan", ["Europa", "Phobos", "Luna"], 4],
+  ["Rock that has been changed by heat and pressure is called…", "Metamorphic rock", ["Igneous rock", "Sedimentary rock", "Lava rock"], 4],
+  ["What is a mineral?", "A natural solid with a set chemical makeup", ["A kind of plant", "A man-made metal", "A type of rain"], 4],
+  ["What is the Ring of Fire?", "An area around the Pacific with many volcanoes and earthquakes", ["A circle of stars", "A ring around Saturn", "A hot desert"], 4],
+  ["Which instrument measures earthquakes?", "A seismograph", ["A barometer", "A telescope", "A thermometer"], 4],
+  ["What is the Milky Way?", "The galaxy that contains our solar system", ["A bright comet", "A planet's ring", "A type of cloud"], 4],
+  ["How long does it take Earth to spin around once?", "About 24 hours", ["About 1 hour", "About a week", "About a year"], 4],
+  ["What is the greenhouse effect?", "Gases trapping heat around Earth", ["Plants growing indoors", "Clouds making rain", "The Moon pulling tides"], 4],
+  ["Which layer of the atmosphere do we live in, where weather happens?", "Troposphere", ["Stratosphere", "Mesosphere", "Exosphere"], 4],
+  ["What is a meteor?", "A space rock burning up in the atmosphere", ["A planet's moon", "A star that exploded", "A comet's tail"], 4],
+  ["What is an equinox?", "A day with nearly equal day and night", ["The longest day", "The shortest day", "A day with no sunshine"], 4],
+  // tier 5
+  ["What is a black hole?", "A region where gravity is so strong that light cannot escape", ["A hole in the ground", "A dark planet", "A star that is cold"], 5],
+  ["What is a supernova?", "A huge explosion of a dying star", ["A new planet", "A bright comet", "A giant moon"], 5],
+  ["What is the nearest large galaxy to the Milky Way?", "Andromeda", ["Orion", "Pleiades", "Sirius"], 5],
+  ["Which gas makes up about 21 percent of the atmosphere?", "Oxygen", ["Nitrogen", "Argon", "Hydrogen"], 5],
+  ["Which scale is traditionally used to measure earthquake strength?", "Richter scale", ["Beaufort scale", "Kelvin scale", "Fahrenheit scale"], 5],
+  ["What is the mantle?", "A thick layer of hot rock beneath Earth's crust", ["A layer of air", "The ocean floor", "The core of the Sun"], 5],
+  ["What type of galaxy is the Milky Way?", "A spiral galaxy", ["An elliptical galaxy", "A square galaxy", "A ring of dust"], 5],
+  ["Why does the Moon have so many craters?", "Space rocks hit it and there is no atmosphere to stop them", ["Volcanoes erupt often", "Water carved them", "Wind blows sand"], 5],
+  ["What was the supercontinent that existed about 250 million years ago?", "Pangaea", ["Atlantis", "Eurasia", "Mu"], 5],
+  ["Why do we always see the same side of the Moon?", "It spins once for each orbit of Earth", ["It does not spin at all", "It is flat", "Earth blocks the other side"], 5],
+  ["What does a seismologist study?", "Earthquakes", ["Rainfall", "Rock colours", "Ocean life"], 5],
+  ["What do we call the time Earth takes to orbit the Sun once?", "A year", ["A day", "A month", "A week"], 5],
+];
+
+const MATTER_FACTS_EXTRA: Fact[] = [
+  // tier 1
+  ["Which of these is soft?", "A pillow", ["A brick", "A rock", "A coin"], 1],
+  ["Which of these is hard?", "A rock", ["A pillow", "A cloud", "A sponge"], 1],
+  ["What happens to a snowman on a hot day?", "It melts", ["It grows", "It sings", "It freezes more"], 1],
+  ["Which of these feels rough?", "Sandpaper", ["Glass", "Silk", "A mirror"], 1],
+  ["Which of these feels smooth?", "A mirror", ["Sandpaper", "Tree bark", "A brick wall"], 1],
+  ["What do we need to see colours?", "Light", ["Silence", "Cold", "Wind"], 1],
+  ["Which of these is stretchy?", "A rubber band", ["A stick", "A rock", "A coin"], 1],
+  ["What happens when you let go of a ball in the air?", "It falls down", ["It floats up", "It flies away", "It disappears"], 1],
+  ["Which of these makes a quiet sound?", "A whisper", ["A siren", "A drum", "Thunder"], 1],
+  ["What do we feel from the Sun on our skin?", "Warmth", ["Cold", "Wetness", "Hardness"], 1],
+  ["What do you do to make a toy car go?", "Push it", ["Look at it", "Sing to it", "Hide it"], 1],
+  ["Which of these lets light pass through?", "A window", ["A wall", "A door", "A box"], 1],
+  // tier 2
+  ["Which of these is a good conductor of heat?", "A metal spoon", ["A wooden spoon", "A rubber glove", "A cotton sock"], 2],
+  ["What happens to a chocolate bar in a hot place?", "It melts", ["It freezes", "It grows", "It floats"], 2],
+  ["Which material would keep you dry in the rain?", "Plastic", ["Paper", "Cotton", "Tissue"], 2],
+  ["What happens to sugar when you stir it into warm water?", "It dissolves", ["It turns to metal", "It freezes", "It floats away"], 2],
+  ["Which of these makes a high sound?", "A whistle", ["A big drum", "A tuba", "Thunder"], 2],
+  ["What makes a sound?", "Vibrations", ["Colours", "Shadows", "Magnets"], 2],
+  ["Which is the best material for a cosy winter coat?", "Wool", ["Glass", "Metal", "Paper"], 2],
+  ["Which of these will a magnet attract?", "An iron nail", ["A wooden block", "A glass marble", "A plastic cup"], 2],
+  ["What do you need to make a shadow?", "Light and an object", ["Only water", "Only sound", "Only wind"], 2],
+  ["Which of these is a source of light?", "A candle", ["A mirror", "A book", "A cup"], 2],
+  ["What happens when water boils?", "It turns into steam", ["It turns into ice", "It turns into sand", "It turns into rock"], 2],
+  ["What do we call a material that heat passes through easily?", "A conductor", ["An insulator", "A shadow", "A magnet"], 2],
+  // tier 3
+  ["Which of these is a good insulator of heat?", "Foam", ["Copper", "Iron", "Aluminium"], 3],
+  ["What do the particles in a solid do?", "They vibrate in fixed places", ["They fly everywhere", "They disappear", "They stop existing"], 3],
+  ["What happens to the particles of a liquid when it is heated?", "They move faster", ["They stop", "They get smaller", "They turn to metal"], 3],
+  ["Which state of matter takes the shape of its container but keeps the same volume?", "Liquid", ["Solid", "Gas", "Plasma"], 3],
+  ["What do we call the bending of light as it passes from air into water?", "Refraction", ["Reflection", "Friction", "Absorption"], 3],
+  ["What do we call light bouncing off a mirror?", "Reflection", ["Refraction", "Friction", "Gravity"], 3],
+  ["What does a prism do to white light?", "Splits it into colours", ["Makes it darker", "Turns it into sound", "Freezes it"], 3],
+  ["What is the loudness of a sound called?", "Volume", ["Pitch", "Echo", "Speed"], 3],
+  ["What is an echo?", "A sound that bounces back", ["A sound that disappears", "A very quiet sound", "A high sound"], 3],
+  ["Which simple machine is a ramp?", "Inclined plane", ["Lever", "Pulley", "Wheel"], 3],
+  ["Which of these is an example of a lever?", "A seesaw", ["A rope", "A ball", "A bowl"], 3],
+  ["Which of these dissolves in water?", "Salt", ["Sand", "Pebbles", "Wood chips"], 3],
+  // tier 4
+  ["What do we call a substance made of only one type of atom?", "An element", ["A mixture", "A compound", "A solution"], 4],
+  ["What is a solution?", "A mixture where one substance dissolves in another", ["A solid block", "A kind of gas", "A single atom"], 4],
+  ["How can you separate sand from water?", "Filter it", ["Magnet it", "Freeze the sand", "Burn it"], 4],
+  ["What is a compound?", "Two or more elements chemically joined", ["A single atom", "A mixture that can be sifted", "A kind of energy"], 4],
+  ["Which type of energy does a stretched rubber band have?", "Elastic potential energy", ["Sound energy", "Light energy", "Magnetic energy"], 4],
+  ["What energy change happens in a solar panel?", "Light to electrical energy", ["Sound to light", "Heat to sound", "Motion to food"], 4],
+  ["What do we call the energy of heat?", "Thermal energy", ["Sound energy", "Chemical energy", "Elastic energy"], 4],
+  ["What is a series circuit?", "A circuit with one path for the current", ["A circuit with no battery", "A circuit with many paths", "A circuit that makes sound only"], 4],
+  ["What do we call the bouncing of waves, like sound or light, off a surface?", "Reflection", ["Refraction", "Absorption", "Evaporation"], 4],
+  ["Which simple machine uses a rope and a wheel to make lifting easier?", "A pulley", ["A ramp", "A magnet", "A lens"], 4],
+  ["What is air resistance?", "Friction caused by air pushing against a moving object", ["A kind of magnet", "Sound travelling in air", "Wind that never stops"], 4],
+  ["What two things does all matter have?", "Mass and volume", ["Colour and taste", "Light and sound", "Heat and cold"], 4],
+  // tier 5
+  ["About how fast does light travel in a vacuum?", "300,000 kilometres per second", ["300 kilometres per second", "3,000 kilometres per hour", "30 kilometres per second"], 5],
+  ["What is the charge of an electron?", "Negative", ["Positive", "No charge", "Magnetic"], 5],
+  ["What is the charge of a proton?", "Positive", ["Negative", "No charge", "Magnetic"], 5],
+  ["What is a chemical reaction?", "A process that makes new substances", ["A change in shape only", "Mixing sand and water", "A push or a pull"], 5],
+  ["What does Ohm's law describe?", "How voltage, current and resistance relate", ["How planets move", "How sound echoes", "How lenses bend light"], 5],
+  ["What is the unit of electrical resistance?", "Ohm", ["Volt", "Ampere", "Joule"], 5],
+  ["What is the unit of power?", "Watt", ["Newton", "Joule", "Pascal"], 5],
+  ["What is the formula for speed?", "Distance divided by time", ["Mass times time", "Time divided by distance", "Force times mass"], 5],
+  ["How does an object's weight on the Moon compare with its weight on Earth?", "It is less", ["It is more", "It is the same", "It becomes zero"], 5],
+  ["What is an acid?", "A substance with a pH lower than 7", ["A substance with pH 7", "A substance with pH above 7", "A gas in the air"], 5],
+  ["Which of these is an acid?", "Lemon juice", ["Soap", "Baking soda", "Pure water"], 5],
+  ["What kind of wave is sound?", "A mechanical wave", ["A radio wave", "A light wave", "An X-ray"], 5],
+];
+
+export function generateLifeScienceExtra(): SeedExercise[] {
+  return build("sc-li-x", "topic-life-science", "Jungle Lab", 630_000, extraPlan(LIFE_FACTS_EXTRA), "Kiwi", EXTRA_PER_LEVEL);
+}
+export function generateEarthSpaceExtra(): SeedExercise[] {
+  return build("sc-es-x", "topic-earth-space", "Starry Skies", 640_000, extraPlan(EARTH_FACTS_EXTRA), "Nova", EXTRA_PER_LEVEL);
+}
+export function generateMatterEnergyExtra(): SeedExercise[] {
+  return build("sc-me-x", "topic-matter-energy", "Wonder Workshop", 650_000, extraPlan(MATTER_FACTS_EXTRA), "Volt", EXTRA_PER_LEVEL);
 }

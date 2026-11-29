@@ -11,6 +11,7 @@
     "test": "vitest run",
     "e2e": "node scripts/e2e.mjs",
     "content:audit": "tsx scripts/content-audit.mjs",
+    "icons": "node scripts/generate-icons.mjs",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",

@@ -25,6 +25,9 @@ export const STICKERS: Sticker[] = [
   { id: "story:benny-bear-counts-the-berries", emoji: "🐻", name: "Berry Counter", how: "Finish “Benny Bear Counts the Berries”", group: "story" },
   { id: "story:ollie-octopus-and-the-sandcastle", emoji: "🏰", name: "Castle Builder", how: "Finish “Ollie Octopus and the Sandcastle”", group: "story" },
   { id: "story:pearl-the-raindrop", emoji: "💧", name: "Water Explorer", how: "Finish “Pearl the Raindrop's Big Trip”", group: "story" },
+  { id: "story:rosie-and-the-rainbow-soup", emoji: "🍲", name: "Rainbow Chef", how: "Finish “Rosie and the Rainbow Soup”", group: "story" },
+  { id: "story:dara-the-dinosaur-detective", emoji: "🦖", name: "Fossil Finder", how: "Finish “Dara the Dinosaur Detective”", group: "story" },
+  { id: "story:kai-and-the-kite-festival", emoji: "🪁", name: "Kite Flyer", how: "Finish “Kai and the Kite Festival”", group: "story" },
   { id: "story:all-correct", emoji: "🧠", name: "Story Detective", how: "Answer all three story questions right", group: "story" },
   // Art
   { id: "art:first-drawing", emoji: "🖍️", name: "First Masterpiece", how: "Save your first drawing", group: "art" },

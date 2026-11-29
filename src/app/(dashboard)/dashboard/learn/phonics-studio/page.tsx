@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { makeUtterance } from "@/components/fun/voice";
+
 import { Volume2, Play, CheckCircle2, RotateCcw, HelpCircle, ArrowRight, Mic, Sparkles } from "lucide-react";
 
 interface Phoneme {
@@ -29,6 +31,17 @@ const PHONEMES: Phoneme[] = [
   { letter: "p", sound: "/p/", example: "pig", emoji: "🐷", usAudio: "puh sound", ukAudio: "p sound" },
   { letter: "s", sound: "/s/", example: "sun", emoji: "☀️", usAudio: "s sound", ukAudio: "s sound" },
   { letter: "t", sound: "/t/", example: "tent", emoji: "⛺", usAudio: "tuh sound", ukAudio: "t sound" },
+  { letter: "k", sound: "/k/", example: "kite", emoji: "🪁", usAudio: "kuh sound", ukAudio: "k sound" },
+  { letter: "l", sound: "/l/", example: "lion", emoji: "🦁", usAudio: "luh sound", ukAudio: "l sound" },
+  { letter: "n", sound: "/n/", example: "nest", emoji: "🪺", usAudio: "nuh sound", ukAudio: "n sound" },
+  { letter: "r", sound: "/r/", example: "rabbit", emoji: "🐰", usAudio: "ruh sound", ukAudio: "r sound" },
+  { letter: "v", sound: "/v/", example: "van", emoji: "🚐", usAudio: "vuh sound", ukAudio: "v sound" },
+  { letter: "w", sound: "/w/", example: "worm", emoji: "🪱", usAudio: "wuh sound", ukAudio: "w sound" },
+  { letter: "y", sound: "/j/", example: "yo-yo", emoji: "🪀", usAudio: "yuh sound", ukAudio: "y sound" },
+  { letter: "z", sound: "/z/", example: "zebra", emoji: "🦓", usAudio: "zzz sound", ukAudio: "z sound" },
+  { letter: "sh", sound: "/ʃ/", example: "ship", emoji: "🚢", usAudio: "shh sound", ukAudio: "shh sound" },
+  { letter: "ch", sound: "/tʃ/", example: "cheese", emoji: "🧀", usAudio: "ch sound", ukAudio: "ch sound" },
+  { letter: "th", sound: "/θ/", example: "thumb", emoji: "👍", usAudio: "th sound", ukAudio: "th sound" },
 ];
 
 const BLENDING_WORDS = [
@@ -37,6 +50,27 @@ const BLENDING_WORDS = [
   { word: "bed", parts: ["b", "e", "d"], sounds: ["/b/", "/e/", "/d/"], emoji: "🛏️" },
   { word: "pig", parts: ["p", "i", "g"], sounds: ["/p/", "/ɪ/", "/g/"], emoji: "🐷" },
   { word: "sun", parts: ["s", "u", "n"], sounds: ["/s/", "/ʌ/", "/n/"], emoji: "☀️" },
+  { word: "hen", parts: ["h", "e", "n"], sounds: ["/h/", "/e/", "/n/"], emoji: "🐔" },
+  { word: "bus", parts: ["b", "u", "s"], sounds: ["/b/", "/ʌ/", "/s/"], emoji: "🚌" },
+  { word: "map", parts: ["m", "a", "p"], sounds: ["/m/", "/æ/", "/p/"], emoji: "🗺️" },
+  { word: "log", parts: ["l", "o", "g"], sounds: ["/l/", "/ɒ/", "/g/"], emoji: "🪵" },
+  { word: "net", parts: ["n", "e", "t"], sounds: ["/n/", "/e/", "/t/"], emoji: "🥅" },
+  { word: "fin", parts: ["f", "i", "n"], sounds: ["/f/", "/ɪ/", "/n/"], emoji: "🦈" },
+  { word: "cup", parts: ["c", "u", "p"], sounds: ["/k/", "/ʌ/", "/p/"], emoji: "☕" },
+];
+
+/** Words for the tile builder. Each has the word's own letters plus a couple of extras, never repeating a letter. */
+const TILE_WORDS = [
+  { target: "sun", tiles: ["n", "u", "s", "p", "a"], emoji: "☀️" },
+  { target: "cat", tiles: ["c", "p", "a", "t", "r"], emoji: "🐱" },
+  { target: "dog", tiles: ["g", "d", "m", "o", "e"], emoji: "🐶" },
+  { target: "pig", tiles: ["i", "g", "u", "p", "t"], emoji: "🐷" },
+  { target: "hen", tiles: ["n", "a", "h", "e", "s"], emoji: "🐔" },
+  { target: "bus", tiles: ["u", "o", "s", "b", "t"], emoji: "🚌" },
+  { target: "map", tiles: ["p", "i", "m", "a", "d"], emoji: "🗺️" },
+  { target: "log", tiles: ["l", "u", "g", "o", "b"], emoji: "🪵" },
+  { target: "cup", tiles: ["u", "c", "e", "p", "n"], emoji: "☕" },
+  { target: "bed", tiles: ["d", "e", "b", "a", "t"], emoji: "🛏️" },
 ];
 
 export default function PhonicsStudio() {
@@ -49,7 +83,8 @@ export default function PhonicsStudio() {
   const [blendComplete, setBlendProgressComplete] = useState(false);
 
   // Tile Builder states
-  const [tileWord, setTileWord] = useState({ target: "sun", tiles: ["n", "u", "s", "p", "a"], emoji: "☀️" });
+  const [tileIdx, setTileIdx] = useState(0);
+  const tileWord = TILE_WORDS[tileIdx];
   const [builtWord, setBuiltWord] = useState<string[]>([]);
   const [tileSuccess, setTileSuccess] = useState(false);
 
@@ -62,10 +97,7 @@ export default function PhonicsStudio() {
   const playSound = (text: string, rate: number = 0.8) => {
     if (typeof window === "undefined" || !window.speechSynthesis) return;
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.rate = rate;
-    utter.lang = accent === "US" ? "en-US" : "en-GB";
-    window.speechSynthesis.speak(utter);
+    window.speechSynthesis.speak(makeUtterance(text, { rate, lang: accent === "US" ? "en-US" : "en-GB" }));
   };
 
   const handlePhonemeClick = (p: Phoneme) => {
@@ -291,10 +323,7 @@ export default function PhonicsStudio() {
               {/* Word toggle */}
               <button
                 onClick={() => {
-                  const nextWord = tileWord.target === "sun"
-                    ? { target: "cat", tiles: ["c", "p", "a", "t", "r"], emoji: "🐱" }
-                    : { target: "sun", tiles: ["n", "u", "s", "p", "a"], emoji: "☀️" };
-                  setTileWord(nextWord);
+                  setTileIdx((tileIdx + 1) % TILE_WORDS.length);
                   setBuiltWord([]);
                   setTileSuccess(false);
                 }}

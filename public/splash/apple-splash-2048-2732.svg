@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2732">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#f6f0ff"/><stop offset="100%" stop-color="#fff9ec"/>
+  </linearGradient><linearGradient id="ic" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#8b45f7"/><stop offset="100%" stop-color="#6366f1"/>
+  </linearGradient></defs>
+  <rect width="2048" height="2732" fill="url(#bg)"/>
+  <circle cx="204.8" cy="327.84" r="163.84" fill="rgba(255,107,107,.10)"/>
+  <circle cx="1843.2" cy="218.56" r="204.8" fill="rgba(62,198,255,.12)"/>
+  <circle cx="1740.8" cy="2458.8" r="225.28" fill="rgba(255,210,63,.14)"/>
+  <circle cx="163.84" cy="2404.16" r="184.32" fill="rgba(46,196,182,.12)"/>
+  <rect x="819" y="1161" width="410" height="410" rx="90.2" fill="url(#ic)"/>
+  <text x="1024" y="1439.8" font-family="Arial" font-size="205" font-weight="900"
+    text-anchor="middle" fill="#fff">A</text>
+  <text x="1024" y="1661.2" font-family="Arial" font-size="86" font-weight="800"
+    text-anchor="middle" fill="#3b1277">AdaptiveMinds</text>
+  <text x="1024" y="1790.2" font-family="Arial" font-size="56"
+    text-anchor="middle" fill="#7524e8">Learn · Play · Create</text>
+</svg>

@@ -132,20 +132,33 @@ export default function MusicMaker() {
         )}
       </section>
 
-      <div className="rounded-3xl bg-gradient-to-b from-amber-100 to-orange-100 p-4 shadow-inner" role="group" aria-label="Xylophone">
-        <div className="flex items-end justify-center gap-2 sm:gap-3">
+      {/* Xylophone — horizontally scrollable on small screens, each bar min 44px wide */}
+      <div
+        className="rounded-3xl bg-gradient-to-b from-amber-100 to-orange-100 p-4 shadow-inner overflow-x-auto"
+        role="group"
+        aria-label="Xylophone keyboard"
+      >
+        <div className="flex items-end justify-center gap-2 sm:gap-3" style={{ minWidth: "max-content" }}>
           {XYLOPHONE.map((bar, i) => {
             const isTarget = target === bar.midi;
             return (
               <button
                 key={bar.midi}
                 type="button"
-                onClick={() => hit(bar.midi)}
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  hit(bar.midi);
+                }}
                 aria-label={`Note ${bar.letter}${bar.midi === 72 ? " high" : ""}`}
-                className={`flex w-full max-w-[72px] flex-col items-center justify-end rounded-2xl pb-3 text-lg font-extrabold text-white shadow-[0_5px_0_0_rgba(0,0,0,0.2)] transition-transform active:translate-y-1 ${
+                className={`flex flex-col items-center justify-end rounded-2xl pb-3 text-lg font-extrabold text-white shadow-[0_5px_0_0_rgba(0,0,0,0.2)] transition-transform active:translate-y-1 touch-manipulation select-none ${
                   lit === bar.midi ? "scale-95 brightness-125" : ""
                 } ${isTarget ? "ring-4 ring-white ring-offset-2 ring-offset-brand-500" : ""}`}
-                style={{ background: bar.color, height: 220 - i * 12 }}
+                style={{
+                  background: bar.color,
+                  height: 220 - i * 12,
+                  width: "clamp(44px, 8vw, 72px)",
+                  minWidth: 44,
+                }}
               >
                 {bar.letter}
               </button>

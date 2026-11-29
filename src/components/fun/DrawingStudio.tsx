@@ -94,8 +94,10 @@ export default function DrawingStudio() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="stat-card flex flex-wrap items-center gap-3">
+    <div className="space-y-3">
+      {/* Toolbar — scrollable row on mobile */}
+      <div className="stat-card flex flex-wrap items-center gap-3 overflow-x-auto">
+        {/* Colour swatches */}
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Colours">
           {PALETTE.map((c) => (
             <button
@@ -106,11 +108,12 @@ export default function DrawingStudio() {
                 setColor(c);
                 if (tool === "eraser") setTool("brush");
               }}
-              className={`h-9 w-9 rounded-full border-2 ${color === c && tool !== "eraser" ? "scale-110 border-gray-900" : "border-gray-300"}`}
+              className={`h-10 w-10 rounded-full border-2 transition-transform ${color === c && tool !== "eraser" ? "scale-125 border-gray-900" : "border-gray-300"}`}
               style={{ background: c }}
             />
           ))}
         </div>
+        {/* Brush sizes */}
         <div className="flex gap-1.5" role="group" aria-label="Brush size">
           {SIZES.map((s) => (
             <button
@@ -118,13 +121,14 @@ export default function DrawingStudio() {
               type="button"
               aria-label={`Brush size ${s}`}
               onClick={() => setSize(s)}
-              className={`flex h-10 w-10 items-center justify-center rounded-xl border-2 ${size === s ? "border-brand-500 bg-brand-50" : "border-gray-200 bg-white"}`}
+              className={`flex h-11 w-11 items-center justify-center rounded-xl border-2 ${size === s ? "border-brand-500 bg-brand-50" : "border-gray-200 bg-white"}`}
             >
               <span className="rounded-full bg-gray-800" style={{ width: s + 2, height: s + 2 }} />
             </button>
           ))}
         </div>
-        <div className="flex gap-1.5">
+        {/* Tool buttons */}
+        <div className="flex flex-wrap gap-1.5">
           <button type="button" onClick={() => setTool("brush")} className={`btn-chunky px-3 py-2 text-sm ${tool === "brush" ? "bg-brand-500 text-white" : "bg-white text-gray-800"}`}>🖌️ Brush</button>
           <button type="button" onClick={() => setTool("eraser")} className={`btn-chunky px-3 py-2 text-sm ${tool === "eraser" ? "bg-brand-500 text-white" : "bg-white text-gray-800"}`}>🧽 Eraser</button>
           <button type="button" onClick={() => setTool("stamp")} className={`btn-chunky px-3 py-2 text-sm ${tool === "stamp" ? "bg-brand-500 text-white" : "bg-white text-gray-800"}`}>⭐ Stamp</button>
@@ -139,7 +143,7 @@ export default function DrawingStudio() {
               type="button"
               aria-label={`Stamp ${s}`}
               onClick={() => setStamp(s)}
-              className={`h-12 w-12 rounded-xl border-2 text-2xl ${stamp === s ? "border-brand-500 bg-brand-50" : "border-gray-200 bg-white"}`}
+              className={`h-14 w-14 rounded-xl border-2 text-3xl ${stamp === s ? "border-brand-500 bg-brand-50" : "border-gray-200 bg-white"}`}
             >
               {s}
             </button>
@@ -147,6 +151,7 @@ export default function DrawingStudio() {
         </div>
       )}
 
+      {/* Canvas — touch-none prevents scroll while drawing */}
       <canvas
         ref={canvasRef}
         width={W}
@@ -155,9 +160,9 @@ export default function DrawingStudio() {
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
-        aria-label="Drawing area"
+        aria-label="Drawing area — use your finger or stylus to draw"
         className="w-full touch-none rounded-3xl border-4 border-white bg-white shadow-lg"
-        style={{ cursor: "crosshair", aspectRatio: `${W} / ${H}` }}
+        style={{ cursor: "crosshair", aspectRatio: `${W} / ${H}`, WebkitUserSelect: "none" }}
       />
 
       <div className="flex flex-wrap items-center gap-3">

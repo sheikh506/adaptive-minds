@@ -2,7 +2,10 @@ import { generateStoryFractions, generateStoryMath, difficultyFor, type SeedExer
 import { generateComprehension, generatePhonics, generateVocabulary } from "./reading";
 import { generateCounting, generateData, generateGeometry, generateMeasurement, generateMoney, generateTime } from "./math-extra";
 import { generateGrammar, generateLetters, generateSpelling } from "./language";
-import { generateEarthSpace, generateLifeScience, generateMatterEnergy } from "./science";
+import {
+  generateEarthSpace, generateEarthSpaceExtra, generateLifeScience, generateLifeScienceExtra,
+  generateMatterEnergy, generateMatterEnergyExtra,
+} from "./science";
 import { generateInteractivePhonics } from "./phonics-interactive";
 import { generateHandsOnMath } from "./math-interactive";
 import { Difficulty } from "@prisma/client";
@@ -193,5 +196,8 @@ export function buildExercises(): SeedExercise[] {
     ...generateLifeScience(),
     ...generateEarthSpace(),
     ...generateMatterEnergy(),
+    ...generateLifeScienceExtra(),
+    ...generateEarthSpaceExtra(),
+    ...generateMatterEnergyExtra(),
   ];
 }

@@ -199,6 +199,48 @@ export const SONGS: Song[] = [
     tempo: 96,
     notes: "C4:2 C4:2 C4:1.5 D4:0.5 E4:2 E4:1.5 D4:0.5 E4:1.5 F4:0.5 G4:4 C5 C5 C5 G4 G4 G4 E4 E4 E4 C4 C4 C4 G4:1.5 F4:0.5 E4:1.5 D4:0.5 C4:4",
   },
+  {
+    id: "hot-cross-buns",
+    title: "Hot Cross Buns",
+    emoji: "🥐",
+    tempo: 104,
+    notes: "E4 D4 C4:2 E4 D4 C4:2 C4 C4 C4 C4 D4 D4 D4 D4 E4 D4 C4:2",
+  },
+  {
+    id: "london-bridge",
+    title: "London Bridge Is Falling Down",
+    emoji: "🌉",
+    tempo: 108,
+    notes: "G4:1.5 A4:0.5 G4 F4 E4 F4 G4:2 D4 E4 F4:2 E4 F4 G4:2 G4:1.5 A4:0.5 G4 F4 E4 F4 G4:2 D4:2 G4 E4 C4:2",
+  },
+  {
+    id: "jingle-bells",
+    title: "Jingle Bells",
+    emoji: "🔔",
+    tempo: 120,
+    notes: "E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4 F4 F4 F4:1.5 F4:0.5 F4 E4 E4 E4:0.5 E4:0.5 E4 D4 D4 E4 D4:2 G4:2",
+  },
+  {
+    id: "old-macdonald",
+    title: "Old MacDonald Had a Farm",
+    emoji: "🐄",
+    tempo: 104,
+    notes: "G4 G4 G4 D4 E4 E4 D4:2 B4 B4 A4 A4 G4:2",
+  },
+  {
+    id: "baa-baa",
+    title: "Baa, Baa, Black Sheep",
+    emoji: "🐑",
+    tempo: 100,
+    notes: "C4 C4 G4 G4 A4 A4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2",
+  },
+  {
+    id: "happy-birthday",
+    title: "Happy Birthday",
+    emoji: "🎂",
+    tempo: 96,
+    notes: "C4:0.75 C4:0.25 D4 C4 F4 E4:2 C4:0.75 C4:0.25 D4 C4 G4 F4:2 C4:0.75 C4:0.25 C5 A4 F4 E4 D4 B4:0.75 B4:0.25 A4 F4 G4 F4:2",
+  },
 ];
 
 /** Xylophone bars from low C to high C, each with a bright colour. */

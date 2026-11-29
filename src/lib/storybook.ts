@@ -370,7 +370,117 @@ export const STORIES: Story[] = [
       },
     ],
   },
-
+  {
+    id: "rosie-and-the-rainbow-soup",
+    title: "Rosie and the Rainbow Soup",
+    emoji: "🍲",
+    cover: "from-red-400 to-yellow-400",
+    level: "Little",
+    theme: "Sharing & healthy food",
+    backdrop: "home",
+    pages: [
+      { scene: "🐹🍲🥕", text: "Rosie the hamster wanted to cook a soup as bright as a rainbow. She went to the garden to look for colours." },
+      { scene: "🐹🍅🥕", text: "First she picked a red tomato and an orange carrot. They went into the pot with a plop." },
+      { scene: "🐹🌽🥦", text: "Next came a yellow corn and a green broccoli. The soup was starting to look so pretty!" },
+      { scene: "🐹🍆🫐", text: "Then she added a purple aubergine and a few blue-purple berries. Now every colour was in the pot." },
+      { scene: "🐭🐰🐹", text: "Her friends Mouse and Rabbit came sniffing. 'That smells yummy!' they said. 'Would you like some?' asked Rosie." },
+      { scene: "🐹🌈🍲", text: "They all sat down and shared the soup. 'Eating colourful food helps us grow strong,' said Rosie, and she smiled." },
+    ],
+    questions: [
+      {
+        question: "What did Rosie want her soup to look like?",
+        options: ["A rainbow", "A cloud", "A star", "A mountain"],
+        answer: "A rainbow",
+        why: "Page 1 says she wanted a soup as bright as a rainbow. The start of a story often tells us what the hero wants.",
+      },
+      {
+        question: "Which two things went into the pot first?",
+        options: ["A tomato and a carrot", "Corn and broccoli", "Berries and aubergine", "A potato and a pea"],
+        answer: "A tomato and a carrot",
+        why: "Page 2 says a red tomato and an orange carrot went in first. Going back to the page helps us check the order.",
+      },
+      {
+        question: "What did Rosie do when her friends came by?",
+        options: ["She shared the soup", "She hid the pot", "She ate it all", "She sent them home"],
+        answer: "She shared the soup",
+        why: "They all sat down and shared the soup. Sharing is a kind thing to do, and it makes good food even better.",
+      },
+    ],
+  },
+  {
+    id: "dara-the-dinosaur-detective",
+    title: "Dara the Dinosaur Detective",
+    emoji: "🦖",
+    cover: "from-emerald-500 to-lime-500",
+    level: "Bigger",
+    theme: "Careful thinking & fossils",
+    backdrop: "island",
+    pages: [
+      { scene: "👧🔍🦴", text: "Dara loved dinosaurs. One sunny day on the beach, she found a long, odd-shaped stone sticking out of the sand." },
+      { scene: "👧🤔🪨", text: "'Is it a bone or just a rock?' she wondered. A good detective does not guess. She looks for clues." },
+      { scene: "👧🔎🦴", text: "Clue one: the stone was in a line of small bumps, like a spine. Clue two: it had tiny holes, like real bone." },
+      { scene: "👧👨‍🔬🦴", text: "Dara took a photo and showed it to a scientist at the museum. 'Well spotted,' said the scientist. 'This is a fossil.'" },
+      { scene: "🦴⏳🌿", text: "'A fossil is what is left of an animal that lived millions of years ago,' she explained. 'Its bones slowly turned to stone.'" },
+      { scene: "🦖👧🌅", text: "Dara could not take it home, because the museum needed to keep it safe. But she felt proud. Careful looking had solved the mystery." },
+    ],
+    questions: [
+      {
+        question: "Why did Dara look for clues instead of guessing?",
+        options: ["A good detective checks before deciding", "She was bored", "She was afraid", "She wanted to go home"],
+        answer: "A good detective checks before deciding",
+        why: "Page 2 says a good detective does not guess; she looks for clues. Checking evidence helps us get the right answer.",
+      },
+      {
+        question: "What is a fossil?",
+        options: ["What is left of a very old animal", "A kind of seashell", "A toy dinosaur", "A type of sand"],
+        answer: "What is left of a very old animal",
+        why: "The scientist explained that a fossil is what is left of an animal that lived millions of years ago.",
+      },
+      {
+        question: "Why couldn't Dara take the fossil home?",
+        options: ["The museum needed to keep it safe", "It was too small", "It was not real", "It was too hot"],
+        answer: "The museum needed to keep it safe",
+        why: "Page 6 says the museum needed to keep it safe. Rare things like fossils are cared for so that everyone can learn from them.",
+      },
+    ],
+  },
+  {
+    id: "kai-and-the-kite-festival",
+    title: "Kai and the Kite Festival",
+    emoji: "🪁",
+    cover: "from-sky-400 to-violet-500",
+    level: "Bigger",
+    theme: "Perseverance & wind",
+    backdrop: "meadow",
+    pages: [
+      { scene: "👦🪁🌬️", text: "Kai was excited. Today was the big kite festival in the park, and he had made his own red kite." },
+      { scene: "👦😟🪁", text: "He ran across the grass, but his kite only flopped to the ground. Again and again, it would not fly." },
+      { scene: "👧💡👦", text: "'Try facing the wind,' said his big sister Mei. 'A kite needs moving air to lift it up. Wind pushes against the kite.'" },
+      { scene: "👦🪁🌬️", text: "Kai turned so the wind was in his face. He let out the string a little at a time. The kite wobbled, then rose!" },
+      { scene: "🪁☁️🪁", text: "Up it went, higher than the trees. Soon the sky was full of bright kites of every colour, dancing together." },
+      { scene: "👦👧🌈", text: "'I almost gave up,' said Kai. 'But trying a new way worked.' Mei grinned. 'That is what makes a good flyer.'" },
+    ],
+    questions: [
+      {
+        question: "Why did Kai's kite flop to the ground at first?",
+        options: ["He was not using the wind to lift it", "The string was too long", "The kite was too big", "It was raining"],
+        answer: "He was not using the wind to lift it",
+        why: "Mei explained that a kite needs moving air to lift it. Kai had to face the wind for it to fly.",
+      },
+      {
+        question: "What did Kai do differently that made the kite rise?",
+        options: ["He faced the wind and let the string out slowly", "He ran faster", "He used a bigger kite", "He waited until night"],
+        answer: "He faced the wind and let the string out slowly",
+        why: "Page 4 says he turned so the wind was in his face and let out the string a little at a time.",
+      },
+      {
+        question: "What did Kai learn at the end?",
+        options: ["Trying a new way can help you succeed", "Kites cannot fly", "He should give up quickly", "Only grown-ups can fly kites"],
+        answer: "Trying a new way can help you succeed",
+        why: "Kai said he almost gave up, but trying a new way worked. Not giving up helps us learn.",
+      },
+    ],
+  },
 ];
 
 export function storyById(id: string): Story | undefined {

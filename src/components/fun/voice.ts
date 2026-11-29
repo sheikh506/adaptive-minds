@@ -1,6 +1,6 @@
 "use client";
 
-import { bestVoice } from "@/lib/voice-style";
+import { bestVoice, prepareSpeech, wobble } from "@/lib/voice-style";
 import { setMusicDucked } from "@/components/fun/audio";
 
 const OFF_KEY = "am-voice-off";
@@ -31,13 +31,26 @@ export function setVoiceEnabled(on: boolean) {
   window.dispatchEvent(new Event(VOICE_EVENT));
 }
 
-/** A gentle utterance: slightly slow, soft pitch, best friendly voice the device has. */
-export function makeUtterance(text: string, opts: { rate?: number; pitch?: number } = {}): SpeechSynthesisUtterance {
-  const u = new SpeechSynthesisUtterance(text);
-  u.rate = opts.rate ?? 0.88;
-  u.pitch = opts.pitch ?? 1.08;
+// Browsers load their voice list lazily; asking early (and again on change) means the first sentence
+// already gets the natural voice instead of the robotic default.
+if (typeof window !== "undefined" && "speechSynthesis" in window) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.addEventListener?.("voiceschanged", () => window.speechSynthesis.getVoices());
+}
+
+/**
+ * A gentle, human-sounding utterance: a natural pace with a little variation in pace and pitch (a flat,
+ * fixed rate and pitch is what makes speech sound robotic), using the most natural voice the device has.
+ */
+export function makeUtterance(
+  text: string,
+  opts: { rate?: number; pitch?: number; lang?: string } = {}
+): SpeechSynthesisUtterance {
+  const u = new SpeechSynthesisUtterance(prepareSpeech(text));
+  u.rate = wobble(opts.rate ?? 0.95, 0.03);
+  u.pitch = wobble(opts.pitch ?? 1.05, 0.04);
   u.volume = 1;
-  const v = bestVoice(window.speechSynthesis.getVoices());
+  const v = bestVoice(window.speechSynthesis.getVoices(), opts.lang);
   if (v) {
     u.voice = v;
     u.lang = v.lang;
@@ -51,7 +64,7 @@ export function makeUtterance(text: string, opts: { rate?: number; pitch?: numbe
 }
 
 /** Says something kindly, if the helper voice is on. Replaces whatever was being said. */
-export function say(text: string, opts: { rate?: number; pitch?: number; onEnd?: () => void } = {}) {
+export function say(text: string, opts: { rate?: number; pitch?: number; lang?: string; onEnd?: () => void } = {}) {
   if (!speechSupported() || !voiceEnabled()) {
     opts.onEnd?.();
     return;

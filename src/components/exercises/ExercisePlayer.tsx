@@ -176,8 +176,11 @@ export default function ExercisePlayer({ initial, topic, world, topicLevel, less
         </div>
       )}
 
-      {/* Slim top bar */}
-      <header className={cn("flex items-center gap-3 bg-gradient-to-r px-3 py-2 text-white sm:px-5", world.gradient)}>
+      {/* Slim top bar — compact on landscape phones */}
+      <header
+        className={cn("flex items-center gap-3 bg-gradient-to-r px-3 py-2 text-white sm:px-5 exercise-header-compact", world.gradient)}
+        style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top, 0px))" }}
+      >
         <Link href="/dashboard/play" className="flex items-center gap-1 rounded-full bg-white/20 px-3 py-1.5 text-sm font-bold hover:bg-white/30" aria-label="Back to the map">
           <ArrowLeft className="h-4 w-4" /> <span className="hidden sm:inline">Map</span>
         </Link>
@@ -480,7 +483,7 @@ function QuestionView({
 
   return (
     <>
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-2 overflow-y-auto px-3 py-2 sm:gap-3 sm:py-4">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-2 overflow-y-auto px-3 py-2 sm:gap-3 sm:py-4 pb-safe">
         {/* Guide + speech bubble */}
         <div className="flex items-center gap-2" aria-live="polite">
           <div

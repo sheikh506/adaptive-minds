@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { makeUtterance } from "@/components/fun/voice";
+
 import { ArrowLeft, Play, Save, CheckCircle2, Sparkles, BookOpen, Volume2, Smile } from "lucide-react";
 
 interface Character {
@@ -35,6 +37,30 @@ const CHARACTERS: Character[] = [
     desc: "A friendly red fox with a bushy tail who loves puzzle-hunting.",
     emojis: { happy: "🦊", excited: "🦊✨", curious: "🕵️", surprised: "👀", sleepy: "😴" },
   },
+  {
+    id: "dina",
+    name: "Dina the Dragon",
+    desc: "A tiny green dragon who breathes sparkles instead of fire and loves making friends.",
+    emojis: { happy: "🐲", excited: "🐲✨", curious: "🧐", surprised: "😲", sleepy: "😴" },
+  },
+  {
+    id: "oscar",
+    name: "Oscar the Octopus",
+    desc: "A clever octopus with eight busy arms who loves building and fixing things.",
+    emojis: { happy: "🐙", excited: "🐙✨", curious: "🤔", surprised: "😮", sleepy: "🥱" },
+  },
+  {
+    id: "bea",
+    name: "Bea the Bunny",
+    desc: "A gentle bunny with long soft ears who loves gardening and sharing carrots.",
+    emojis: { happy: "🐰", excited: "🐰✨", curious: "🧐", surprised: "🙀", sleepy: "💤" },
+  },
+  {
+    id: "toby",
+    name: "Toby the Turtle",
+    desc: "A slow and steady turtle who teaches that taking your time is a superpower.",
+    emojis: { happy: "🐢", excited: "🐢✨", curious: "🔍", surprised: "👀", sleepy: "😴" },
+  },
 ];
 
 interface Setting {
@@ -49,6 +75,10 @@ const SETTINGS: Setting[] = [
   { id: "space", name: "Space Rocket", emoji: "🚀", color: "bg-indigo-50 border-indigo-200 text-indigo-950" },
   { id: "bedroom", name: "Cozy Bedroom", emoji: "🛏️", color: "bg-amber-50 border-amber-200 text-amber-950" },
   { id: "ocean", name: "Deep Ocean", emoji: "🌊", color: "bg-sky-50 border-sky-200 text-sky-950" },
+  { id: "farm", name: "Sunny Farm", emoji: "🚜", color: "bg-amber-50 border-amber-200 text-amber-950" },
+  { id: "castle", name: "Storybook Castle", emoji: "🏰", color: "bg-indigo-50 border-indigo-200 text-indigo-950" },
+  { id: "garden", name: "Secret Garden", emoji: "🌻", color: "bg-emerald-50 border-emerald-200 text-emerald-950" },
+  { id: "island", name: "Treasure Island", emoji: "🏝️", color: "bg-sky-50 border-sky-200 text-sky-950" },
 ];
 
 const SENTENCE_STARTERS = {
@@ -56,19 +86,25 @@ const SENTENCE_STARTERS = {
     "Once upon a time, in the most beautiful place...",
     "Deep inside the magic kingdom, a small explorer...",
     "One bright, sunny morning, someone woke up feeling...",
-    "High above the clouds, a friendly adventure..."
+    "High above the clouds, a friendly adventure...",
+    "In a cosy little house at the edge of town, someone found a mysterious map...",
+    "On the very first day of spring, a tiny seed began to wiggle...",
   ],
   middle: [
     "Suddenly, they saw a mysterious, sparkling treasure...",
     "While walking along the secret path, they found...",
     "They decided to work together with friends and solve...",
-    "With a giant leap of courage, they decided to..."
+    "With a giant leap of courage, they decided to...",
+    "Just then, a new friend appeared and said, 'Can I help?' Together they...",
+    "But there was a problem! The path was blocked, so they thought of a clever way to...",
   ],
   ending: [
     "And from that day on, they learned that being kind...",
     "At last, they snuggled up cozy and warm, thinking about...",
     "With a happy laugh, they knew that anything is possible...",
-    "They went to sleep feeling proud of their amazing adventure..."
+    "They went to sleep feeling proud of their amazing adventure...",
+    "Everyone cheered, and the best part was that they had made a brand-new friend...",
+    "When the stars came out, they smiled and whispered, 'Tomorrow, we will try again...'",
   ]
 };
 
@@ -91,9 +127,7 @@ export default function StoryCreator() {
   const speakText = (text: string) => {
     if (typeof window === "undefined" || !window.speechSynthesis) return;
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.rate = 0.8;
-    utter.lang = "en-GB";
+    const utter = makeUtterance(text, { rate: 0.88, lang: "en-GB" });
     utter.onend = () => setIsNarrationPlaying(false);
     setIsNarrationPlaying(true);
     window.speechSynthesis.speak(utter);

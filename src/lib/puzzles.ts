@@ -37,6 +37,9 @@ export interface MatchPair {
 const WORD_PAIRS: [string, string][] = [
   ["🐶", "Dog"], ["🐱", "Cat"], ["🍎", "Apple"], ["🚗", "Car"], ["☀️", "Sun"],
   ["🐟", "Fish"], ["🌳", "Tree"], ["⭐", "Star"], ["🏠", "House"], ["🍌", "Banana"],
+  ["🐸", "Frog"], ["🐘", "Elephant"], ["🍇", "Grapes"], ["🚌", "Bus"], ["🌙", "Moon"],
+  ["🦆", "Duck"], ["🌸", "Flower"], ["🎈", "Balloon"], ["🍓", "Strawberry"], ["🐢", "Turtle"],
+  ["🚀", "Rocket"], ["🦋", "Butterfly"], ["🥕", "Carrot"], ["⚽", "Ball"], ["🎂", "Cake"],
 ];
 
 /** K: pictures to words (and dots to numerals). P: sums to answers. */
@@ -67,7 +70,10 @@ export interface SpotRound {
   diffs: number[];
 }
 
-const SPOT_POOL = ["🐶", "🐱", "🐰", "🐸", "🐼", "🦁", "🍎", "🍌", "🍇", "🌻", "🚗", "⭐", "🎈", "🦋"];
+const SPOT_POOL = [
+  "🐶", "🐱", "🐰", "🐸", "🐼", "🦁", "🍎", "🍌", "🍇", "🌻", "🚗", "⭐", "🎈", "🦋",
+  "🐢", "🐙", "🍓", "🍊", "🌈", "🚲", "🐝", "🍄", "🎁", "🐞",
+];
 
 export function makeSpotRound(level: Level, rng: Rng = Math.random): SpotRound {
   const cols = level === "K" ? 3 : 4;
@@ -183,7 +189,10 @@ export interface CountRound {
   options: number[];
 }
 
-const COUNT_POOL = ["🍎", "⭐", "🐟", "🎈", "🦋", "🍪", "🚗", "🌸"];
+const COUNT_POOL = [
+  "🍎", "⭐", "🐟", "🎈", "🦋", "🍪", "🚗", "🌸",
+  "🐞", "🍓", "🐥", "🍩", "🌻", "🐝", "🍄", "🧁",
+];
 
 export function makeCountRound(level: Level, rng: Rng = Math.random): CountRound {
   const count = level === "K" ? int(1, 5, rng) : int(6, 12, rng);
@@ -234,7 +243,10 @@ export interface PatternRound {
   options: string[];
 }
 
-const PATTERN_POOL = ["🔴", "🔵", "🟡", "🟢", "🟣", "🟠", "⭐", "🌙", "❤️", "🍎"];
+const PATTERN_POOL = [
+  "🔴", "🔵", "🟡", "🟢", "🟣", "🟠", "⭐", "🌙", "❤️", "🍎",
+  "🐟", "🌸", "🍌", "🐸", "🔷", "🔶", "🍇", "🦋",
+];
 
 /** K: AB patterns. P: AAB, ABB and ABC patterns. The last picture is missing. */
 export function makePatternRound(level: Level, rng: Rng = Math.random): PatternRound {
@@ -264,6 +276,10 @@ const CATEGORIES: { name: string; items: string[] }[] = [
   { name: "fruits", items: ["🍎", "🍌", "🍇", "🍓", "🍉", "🍊"] },
   { name: "vehicles", items: ["🚗", "🚌", "🚲", "🚂", "✈️", "🚀"] },
   { name: "plants", items: ["🌳", "🌲", "🌴", "🌵", "🌻", "🌷"] },
+  { name: "sea animals", items: ["🐟", "🐙", "🐬", "🐳", "🦀", "🐠"] },
+  { name: "bugs", items: ["🐝", "🐞", "🦋", "🐛", "🐜", "🦗"] },
+  { name: "foods", items: ["🍕", "🍔", "🍩", "🍪", "🧁", "🍦"] },
+  { name: "things in the sky", items: ["☀️", "🌙", "⭐", "☁️", "🌈", "🪐"] },
 ];
 
 export function makeOddRound(level: Level, rng: Rng = Math.random): OddRound {

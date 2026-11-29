@@ -8,6 +8,7 @@ import MusicPlayer from "@/components/fun/MusicPlayer";
 import StickerToast from "@/components/fun/StickerToast";
 import GlobalSounds from "@/components/fun/GlobalSounds";
 import MusicInvite from "@/components/fun/MusicInvite";
+import PWAInstallBanner from "@/components/PWAInstallBanner";
 
 export default async function DashboardLayout({
   children,
@@ -75,7 +76,7 @@ export default async function DashboardLayout({
       <DashboardSidebar role={session.user.role ?? "STUDENT"} />
       <div className="flex flex-1 flex-col min-w-0">
         <DashboardHeader user={session.user} notifications={notifications} />
-        <main className="flex-1 overflow-y-auto p-4 pb-24 sm:p-6 lg:pb-6">{children}</main>
+        <main className="flex-1 overflow-y-auto p-4 pb-safe-24 sm:p-6 lg:pb-6">{children}</main>
         {session.user.role === "STUDENT" && (
           <>
             <MusicPlayer />
@@ -83,6 +84,10 @@ export default async function DashboardLayout({
             <GlobalSounds />
             <MusicInvite />
           </>
+        )}
+        {/* Show install guidance to parents and teachers */}
+        {(session.user.role === "PARENT" || session.user.role === "TEACHER") && (
+          <PWAInstallBanner />
         )}
       </div>
     </div>

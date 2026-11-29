@@ -25,6 +25,8 @@ import type { DiagnosticAnswerRecord, DiagnosticResult } from "@/lib/diagnostic"
 import type { PublicExercise } from "@/lib/question-types";
 import VisualHelper from "@/components/exercises/VisualHelper";
 import Character from "@/components/art/Character";
+import { makeUtterance } from "@/components/fun/voice";
+
 import { cn } from "@/lib/utils";
 
 const Confetti = dynamic(() => import("react-confetti"), { ssr: false });
@@ -131,9 +133,7 @@ export default function PlacementPage() {
   const speak = (text: string) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.9;
-    window.speechSynthesis.speak(u);
+    window.speechSynthesis.speak(makeUtterance(text));
   };
 
   return (

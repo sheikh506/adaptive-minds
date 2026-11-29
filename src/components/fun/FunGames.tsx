@@ -47,7 +47,8 @@ export default function FunGames({ initial = "memory" }: { initial?: GameId }) {
 // and resist the urge to flip a third card before checking the pair (inhibition).
 // No timer. No score comparison. Tries count is for self-reflection, not ranking.
 
-const FACES = ["🐶", "🐱", "🐸", "🦁", "🐼", "🐙"];
+const FACE_POOL = ["🐶", "🐱", "🐸", "🦁", "🐼", "🐙", "🐰", "🐢", "🦋", "🐝", "🦊", "🐧", "🐬", "🦄"];
+const PAIRS = 6;
 
 function shuffled<T>(items: T[]): T[] {
   const a = [...items];
@@ -65,7 +66,9 @@ function Memory() {
   const [tries, setTries] = useState(0);
 
   const reset = useCallback(() => {
-    setDeck(shuffled([...FACES, ...FACES]));
+    // A fresh set of animals every game, so it is never the same twice
+    const faces = shuffled(FACE_POOL).slice(0, PAIRS);
+    setDeck(shuffled([...faces, ...faces]));
     setOpen([]);
     setMatched([]);
     setTries(0);
@@ -143,11 +146,19 @@ const ANIMALS = [
   { emoji: "🐸", name: "Frog", sound: "Ribbit" },
   { emoji: "🐴", name: "Horse", sound: "Neigh" },
   { emoji: "🐷", name: "Pig", sound: "Oink" },
+  { emoji: "🐓", name: "Rooster", sound: "Cock-a-doodle-doo" },
+  { emoji: "🦁", name: "Lion", sound: "Roar" },
+  { emoji: "🐝", name: "Bee", sound: "Buzz" },
+  { emoji: "🐍", name: "Snake", sound: "Hiss" },
+  { emoji: "🦉", name: "Owl", sound: "Hoot" },
+  { emoji: "🐭", name: "Mouse", sound: "Squeak" },
+  { emoji: "🐺", name: "Wolf", sound: "Howl" },
+  { emoji: "🐘", name: "Elephant", sound: "Toot" },
 ];
 const ROUNDS = 6;
 
 function speak(text: string) {
-  say(text, { rate: 0.85, pitch: 1.15 });
+  say(text, { rate: 0.92, pitch: 1.1 });
 }
 
 function Animals() {

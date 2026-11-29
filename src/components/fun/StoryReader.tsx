@@ -45,7 +45,7 @@ export default function StoryReader({ story }: { story: Story }) {
   useEffect(() => {
     setSupported(speechSupported());
     // A warm hello when the book opens (only if the friendly voice is on).
-    say(`${pickOne(GREETINGS)} Let us read ${story.title} together.`);
+    say(`${pickOne(GREETINGS)} Let's read ${story.title} together.`);
     return stop;
   }, [stop, story.title]);
 
@@ -73,7 +73,7 @@ export default function StoryReader({ story }: { story: Story }) {
           return;
         }
         setSentence(i);
-        const u = makeUtterance(parts[i], { rate: 0.85, pitch: 1.08 });
+        const u = makeUtterance(parts[i], { rate: 0.9, pitch: 1.05 });
         u.onend = () => next(i + 1);
         u.onerror = () => {
           setReading(false);
@@ -110,8 +110,8 @@ export default function StoryReader({ story }: { story: Story }) {
     setHintStage(stage);
     playSfx("hint");
     if (stage === 1) say(storyNudge(q));
-    if (stage === 2) say(answerPage !== null ? `Let us look at page ${answerPage + 1} together.` : "Think back to the story.");
-    if (stage === 3) say("I took away two answers. You can do it!");
+    if (stage === 2) say(answerPage !== null ? `Let's look at page ${answerPage + 1} together.` : "Think back to the story.");
+    if (stage === 3) say("I took away two answers for you. You can do it!");
   }
 
   function pickAnswer(opt: string) {
@@ -215,7 +215,7 @@ export default function StoryReader({ story }: { story: Story }) {
               onClick={() => {
                 stop();
                 setPhase("quiz");
-                say("That was a lovely story. Now let us think about it together.");
+                say("That was a lovely story. Now let's think about it together.");
               }}
               className="btn-chunky flex items-center gap-2 bg-kid-mint px-5 py-3 text-lg text-white"
             >
