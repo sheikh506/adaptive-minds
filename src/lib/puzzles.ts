@@ -35,11 +35,54 @@ export interface MatchPair {
 }
 
 const WORD_PAIRS: [string, string][] = [
-  ["🐶", "Dog"], ["🐱", "Cat"], ["🍎", "Apple"], ["🚗", "Car"], ["☀️", "Sun"],
-  ["🐟", "Fish"], ["🌳", "Tree"], ["⭐", "Star"], ["🏠", "House"], ["🍌", "Banana"],
-  ["🐸", "Frog"], ["🐘", "Elephant"], ["🍇", "Grapes"], ["🚌", "Bus"], ["🌙", "Moon"],
-  ["🦆", "Duck"], ["🌸", "Flower"], ["🎈", "Balloon"], ["🍓", "Strawberry"], ["🐢", "Turtle"],
-  ["🚀", "Rocket"], ["🦋", "Butterfly"], ["🥕", "Carrot"], ["⚽", "Ball"], ["🎂", "Cake"],
+  // Animals
+  ["🐶", "Dog"], ["🐱", "Cat"], ["🐭", "Mouse"], ["🐰", "Rabbit"], ["🦊", "Fox"],
+  ["🐻", "Bear"], ["🐼", "Panda"], ["🦁", "Lion"], ["🐯", "Tiger"], ["🐮", "Cow"],
+  ["🐷", "Pig"], ["🐸", "Frog"], ["🐵", "Monkey"], ["🐔", "Chicken"], ["🐧", "Penguin"],
+  ["🦆", "Duck"], ["🦅", "Eagle"], ["🦉", "Owl"], ["🦇", "Bat"], ["🐺", "Wolf"],
+  ["🦄", "Unicorn"], ["🐝", "Bee"], ["🐛", "Caterpillar"], ["🦋", "Butterfly"], ["🐌", "Snail"],
+  ["🐞", "Ladybug"], ["🐜", "Ant"], ["🕷️", "Spider"], ["🐢", "Turtle"], ["🐍", "Snake"],
+  ["🐙", "Octopus"], ["🦑", "Squid"], ["🦐", "Shrimp"], ["🦀", "Crab"], ["🐡", "Pufferfish"],
+  ["🐠", "Tropical Fish"], ["🐟", "Fish"], ["🐬", "Dolphin"], ["🐳", "Whale"], ["🦈", "Shark"],
+  ["🦭", "Seal"], ["🐊", "Crocodile"], ["🦓", "Zebra"], ["🦒", "Giraffe"], ["🦘", "Kangaroo"],
+  ["🦔", "Hedgehog"], ["🦥", "Sloth"], ["🦦", "Otter"], ["🦩", "Flamingo"], ["🦚", "Peacock"],
+
+  // Nature & Weather
+  ["☀️", "Sun"], ["🌙", "Moon"], ["⭐", "Star"], ["☁️", "Cloud"], ["🌧️", "Rain"],
+  ["❄️", "Snowflake"], ["⚡", "Lightning"], ["🌈", "Rainbow"], ["🌊", "Ocean Wave"], ["🔥", "Fire"],
+  ["🌸", "Flower"], ["🌻", "Sunflower"], ["🌹", "Rose"], ["🌷", "Tulip"], ["🌼", "Blossom"],
+  ["🍀", "Clover"], ["🍁", "Maple Leaf"], ["🍂", "Autumn Leaf"], ["🍄", "Mushroom"], ["🌳", "Tree"],
+  ["🌲", "Pine Tree"], ["🌴", "Palm Tree"], ["🌵", "Cactus"], ["🌋", "Volcano"], ["🏔️", "Mountain"],
+
+  // Fruits & Vegetables
+  ["🍎", "Apple"], ["🍏", "Green Apple"], ["🍐", "Pear"], ["🍊", "Orange"], ["🍋", "Lemon"],
+  ["🍌", "Banana"], ["🍉", "Watermelon"], ["🍇", "Grapes"], ["🍓", "Strawberry"], ["🫐", "Blueberries"],
+  ["🍒", "Cherries"], ["🍑", "Peach"], ["🍍", "Pineapple"], ["🥥", "Coconut"], ["🥝", "Kiwi"],
+  ["🥑", "Avocado"], ["🥕", "Carrot"], ["🌽", "Corn"], ["🥦", "Broccoli"], ["🍅", "Tomato"],
+  ["🥒", "Cucumber"], ["🥔", "Potato"], ["🍠", "Sweet Potato"], ["🧅", "Onion"], ["🧄", "Garlic"],
+
+  // Foods & Treats
+  ["🍞", "Bread"], ["🧀", "Cheese"], ["🍳", "Egg"], ["🥞", "Pancake"], ["🧇", "Waffle"],
+  ["🍕", "Pizza"], ["🍔", "Burger"], ["🍟", "Fries"], ["🌭", "Hot Dog"], ["🥪", "Sandwich"],
+  ["🌮", "Taco"], ["🍣", "Sushi"], ["🍙", "Rice Ball"], ["🍜", "Noodles"], ["🍝", "Spaghetti"],
+  ["🍦", "Ice Cream"], ["🍧", "Shaved Ice"], ["🍨", "Sundae"], ["🍩", "Donut"], ["🍪", "Cookie"],
+  ["🎂", "Cake"], ["🍰", "Shortcake"], ["🧁", "Cupcake"], ["🥧", "Pie"], ["🍫", "Chocolate"],
+  ["🍬", "Candy"], ["🍭", "Lollipop"], ["🍿", "Popcorn"], ["🍯", "Honey"], ["🥛", "Milk"],
+
+  // Vehicles & Transportation
+  ["🚗", "Car"], ["🚕", "Taxi"], ["🚙", "SUV"], ["🚌", "Bus"], ["🚎", "Trolleybus"],
+  ["🏎️", "Race Car"], ["🚓", "Police Car"], ["🚑", "Ambulance"], ["🚒", "Fire Truck"], ["🚚", "Delivery Truck"],
+  ["🚜", "Tractor"], ["🚲", "Bicycle"], ["🛵", "Scooter"], ["🏍️", "Motorcycle"], ["🚂", "Train Engine"],
+  ["🚆", "Train"], ["🚁", "Helicopter"], ["✈️", "Airplane"], ["🚀", "Rocket"], ["🛸", "Flying Saucer"],
+  ["⛵", "Sailboat"], ["🚤", "Speedboat"], ["🚢", "Ship"], ["🛶", "Canoe"], ["Submarine", "Submarine"],
+
+  // Home & School & Fun
+  ["🏠", "House"], ["🏰", "Castle"], ["⛺", "Tent"], ["🚪", "Door"], ["🪑", "Chair"],
+  ["🛏️", "Bed"], ["📦", "Box"], ["🔑", "Key"], ["🔔", "Bell"], ["🧲", "Magnet"],
+  ["🎈", "Balloon"], ["🎁", "Present"], ["🧸", "Teddy Bear"], ["🎨", "Art Palette"], ["🖌️", "Paintbrush"],
+  ["✏️", "Pencil"], ["📖", "Book"], ["✂️", "Scissors"], ["🎒", "Backpack"], ["👑", "Crown"],
+  ["⚽", "Soccer Ball"], ["🏀", "Basketball"], ["🏈", "Football"], ["🎾", "Tennis Ball"], ["🏆", "Trophy"],
+  ["🎸", "Guitar"], ["🎹", "Piano Keyboard"], ["🎺", "Trumpet"], ["🥁", "Drum"], ["🎻", "Violin"],
 ];
 
 /** K: pictures to words (and dots to numerals). P: sums to answers. */
@@ -71,8 +114,29 @@ export interface SpotRound {
 }
 
 const SPOT_POOL = [
-  "🐶", "🐱", "🐰", "🐸", "🐼", "🦁", "🍎", "🍌", "🍇", "🌻", "🚗", "⭐", "🎈", "🦋",
-  "🐢", "🐙", "🍓", "🍊", "🌈", "🚲", "🐝", "🍄", "🎁", "🐞",
+  // Animals & Creatures
+  "🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯",
+  "🦁", "🐮", "🐷", "🐸", "🐵", "🐔", "🐧", "🦆", "🦅", "🦉",
+  "🦇", "🐺", "🐗", "🐴", "🦄", "🐝", "🐛", "🦋", "🐌", "🐞",
+  "🐜", "🕷️", "🐢", "🐍", "🦎", "🐙", "🦑", "🦐", "🦞", "🦀",
+  "🐡", "🐠", "🐟", "🐬", "🐳", "🦈", "🦭", "🐊", "🦖", "🦕",
+
+  // Nature, Flowers & Sky
+  "☀️", "🌙", "⭐", "🌟", "✨", "☁️", "🌧️", "❄️", "⚡", "🌈",
+  "🌊", "🔥", "🌸", "💮", "🏵️", "🌹", "🌺", "🌻", "🌼", "🌷",
+  "🌱", "🌲", "🌳", "🌴", "🌵", "🍀", "🍁", "🍂", "🍃", "🍄",
+
+  // Fruits, Foods & Sweets
+  "🍎", "🍐", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", "🫐", "🍒",
+  "🍑", "🍍", "🥥", "🥝", "🍅", "🥑", "🥦", "🌽", "🥕", "🧀",
+  "🥞", "🧇", "🍕", "🍔", "🍟", "🌭", "🍿", "🍩", "🍪", "🎂",
+  "🍰", "🧁", "🥧", "🍫", "🍬", "🍭", "🍮", "🍯", "🍦", "🍧",
+
+  // Objects, Vehicles & Play
+  "🚗", "🚕", "🚙", "🚌", "🏎️", "🚓", "🚑", "🚒", "🚜", "🚲",
+  "🛴", "🛵", "🏍️", "🚂", "✈️", "🚀", "🛸", "⛵", "🚤", "🚢",
+  "⚽", "🏀", "🏈", "⚾", "🎾", "🏐", "🏉", "🥏", "🎈", "🎁",
+  "🏆", "🥇", "🎨", "🎭", "🎪", "🎟️", "🧸", "🪀", "🪁", "🔮",
 ];
 
 export function makeSpotRound(level: Level, rng: Rng = Math.random): SpotRound {
@@ -190,8 +254,15 @@ export interface CountRound {
 }
 
 const COUNT_POOL = [
-  "🍎", "⭐", "🐟", "🎈", "🦋", "🍪", "🚗", "🌸",
-  "🐞", "🍓", "🐥", "🍩", "🌻", "🐝", "🍄", "🧁",
+  "🍎", "🍏", "🍐", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", "🫐",
+  "🍒", "🍑", "🍍", "🥥", "🥝", "🥑", "🥕", "🌽", "🥦", "🍄",
+  "⭐", "🌟", "✨", "🎈", "🎁", "🎉", "🍬", "🍭", "🍫", "🍪",
+  "🍩", "🧁", "🍰", "🎂", "🍦", "🍨", "🍧", "🍕", "🍔", "🥪",
+  "🐟", "🐠", "🐡", "🐬", "🐳", "🦀", "🦞", "🦐", "🐙", "🐢",
+  "🐶", "🐱", "🐰", "🦊", "🐻", "🐼", "🐸", "🐵", "🐥", "🦆",
+  "🐝", "🐞", "🦋", "🐌", "🌸", "🌻", "🌹", "🌷", "🌼", "🍀",
+  "🚗", "🚕", "🚙", "🚌", "🏎️", "🚓", "🚑", "🚒", "🚜", "🚲",
+  "🚀", "⛵", "🚤", "🛸", "⚽", "🏀", "🎾", "⚾", "🏐", "🪀",
 ];
 
 export function makeCountRound(level: Level, rng: Rng = Math.random): CountRound {
@@ -244,8 +315,14 @@ export interface PatternRound {
 }
 
 const PATTERN_POOL = [
-  "🔴", "🔵", "🟡", "🟢", "🟣", "🟠", "⭐", "🌙", "❤️", "🍎",
-  "🐟", "🌸", "🍌", "🐸", "🔷", "🔶", "🍇", "🦋",
+  "🔴", "🔵", "🟡", "🟢", "🟣", "🟠", "🟤", "⚪", "⚫", "🟥", "🟦", "🟨", "🟩", "🟪", "🟧",
+  "⭐", "🌟", "🌙", "☀️", "☁️", "⚡", "❄️", "🔥", "💧", "🌈",
+  "❤️", "💙", "💛", "💚", "💜", "🧡", "🤍", "💖", "💎", "💍",
+  "🍎", "🍌", "🍇", "🍓", "🍊", "🍉", "🍍", "🍒", "🥝", "🥑",
+  "🐟", "🐬", "🐳", "🦀", "🐙", "🐢", "🐸", "🦋", "🐝", "🐞",
+  "🌸", "🌻", "🌹", "🌷", "🌼", "🍀", "🍄", "🌲", "🌴", "🌵",
+  "🚗", "🚌", "🚲", "🚀", "⛵", "🚂", "✈️", "🎈", "🎁", "⚽",
+  "🔷", "🔶", "🔹", "🔸", "🔺", "🔻", "💠", "🔘", "🔳", "🔲",
 ];
 
 /** K: AB patterns. P: AAB, ABB and ABC patterns. The last picture is missing. */
@@ -272,14 +349,30 @@ export interface OddRound {
 }
 
 const CATEGORIES: { name: string; items: string[] }[] = [
-  { name: "animals", items: ["🐶", "🐱", "🐰", "🐻", "🐼", "🦁"] },
-  { name: "fruits", items: ["🍎", "🍌", "🍇", "🍓", "🍉", "🍊"] },
-  { name: "vehicles", items: ["🚗", "🚌", "🚲", "🚂", "✈️", "🚀"] },
-  { name: "plants", items: ["🌳", "🌲", "🌴", "🌵", "🌻", "🌷"] },
-  { name: "sea animals", items: ["🐟", "🐙", "🐬", "🐳", "🦀", "🐠"] },
-  { name: "bugs", items: ["🐝", "🐞", "🦋", "🐛", "🐜", "🦗"] },
-  { name: "foods", items: ["🍕", "🍔", "🍩", "🍪", "🧁", "🍦"] },
-  { name: "things in the sky", items: ["☀️", "🌙", "⭐", "☁️", "🌈", "🪐"] },
+  { name: "farm and pet animals", items: ["🐶", "🐱", "🐰", "🐮", "🐷", "🐴", "🐑", "🐔", "🦆", "🐕"] },
+  { name: "wild animals", items: ["🦁", "🐯", "🐻", "🐼", "🐨", "🦊", "🐺", "🐵", "🦒", "🦓"] },
+  { name: "sea animals", items: ["🐟", "🐠", "🐡", "🐬", "🐳", "🦈", "🐙", "🦑", "🦀", "🦞"] },
+  { name: "birds", items: ["🦅", "🦉", "🦆", "🐧", "🦚", "🦜", "🦩", "🐦", "🐥", "🐔"] },
+  { name: "insects and bugs", items: ["🐝", "🐞", "🦋", "🐛", "🐜", "🦗", "🕷️", "🐌", "🦟", "🪲"] },
+  { name: "fresh fruits", items: ["🍎", "🍏", "🍐", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", "🫐"] },
+  { name: "healthy vegetables", items: ["🥕", "🌽", "🥦", "🍅", "🥒", "🥔", "🍠", "🧅", "🧄", "🥑"] },
+  { name: "sweet treats and desserts", items: ["🍦", "🍧", "🍨", "🍩", "🍪", "🎂", "🍰", "🧁", "🥧", "🍫"] },
+  { name: "fast food favorites", items: ["🍕", "🍔", "🍟", "🌭", "🥪", "🌮", "🌯", "🍿", "🍳", "🥞"] },
+  { name: "land vehicles", items: ["🚗", "🚕", "🚙", "🚌", "🏎️", "🚓", "🚑", "🚒", "🚜", "🚚"] },
+  { name: "flying aircraft and space crafts", items: ["✈️", "🚁", "🚀", "🛸", "🛩️", "🛰️", "🪂", "🎈", "🦅", "🦉"] },
+  { name: "boats and watercraft", items: ["⛵", "🚤", "🚢", "⛴️", "🛶", "🛥️", "🛳️", "⚓", "🏊", "🏄"] },
+  { name: "flowers and blossoms", items: ["🌸", "💮", "🏵️", "🌹", "🌺", "🌻", "🌼", "🌷", "💐", "🥀"] },
+  { name: "trees and greenery", items: ["🌳", "🌲", "🌴", "🌵", "🍀", "☘️", "🌿", "🌱", "🍁", "🍂"] },
+  { name: "weather and clouds", items: ["☀️", "🌤️", "⛅", "☁️", "🌧️", "⛈️", "🌩️", "❄️", "💨", "🌈"] },
+  { name: "space and sky objects", items: ["☀️", "🌙", "⭐", "🌟", "✨", "🪐", "🌍", "🌕", "☄️", "🚀"] },
+  { name: "musical instruments", items: ["🎸", "🎹", "🎺", "🥁", "🎻", "🪕", "🎷", "🪗", "🪘", "🔔"] },
+  { name: "sports balls and games", items: ["⚽", "🏀", "🏈", "⚾", "🎾", "🏐", "🏉", "🥏", "🎱", "🏓"] },
+  { name: "clothing and accessories", items: ["👕", "👖", "👗", "👘", "🥻", "🧥", "🧦", "🧤", "🧣", "👑"] },
+  { name: "school supplies", items: ["✏️", "✒️", "🖊️", "🖌️", "🖍️", "📖", "📚", "📐", "✂️", "🎒"] },
+  { name: "jewels and gemstones", items: ["💎", "💍", "👑", "🔮", "📿", "🪙", "🥇", "🥈", "🥉", "🏆"] },
+  { name: "tools and building items", items: ["🔨", "🪓", "🔧", "🪛", "🔩", "⚙️", "🧱", "🧲", "🪜", "🔦"] },
+  { name: "kitchen and dishware", items: ["🍽️", "🍴", "🥄", "🔪", "🥣", "🥢", "🧂", "☕", "🫖", "🥛"] },
+  { name: "furniture and home objects", items: ["🚪", "🪑", "🛏️", "🛋️", "🛁", "🪞", "🪟", "📦", "🔑", "🕰️"] },
 ];
 
 export function makeOddRound(level: Level, rng: Rng = Math.random): OddRound {
@@ -294,7 +387,8 @@ export function makeOddRound(level: Level, rng: Rng = Math.random): OddRound {
   }
   const [main, other] = sample(CATEGORIES, 2, rng);
   const same = sample(main.items, total - 1, rng);
-  const odd = other.items[int(0, other.items.length - 1, rng)];
+  const otherPool = other.items.filter((item) => !same.includes(item));
+  const odd = otherPool.length > 0 ? otherPool[int(0, otherPool.length - 1, rng)] : other.items[0];
   const items = shuffle([...same, odd], rng);
   return { items, oddIndex: items.indexOf(odd), hint: `The others are all ${main.name}.` };
 }
