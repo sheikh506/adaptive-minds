@@ -10,17 +10,35 @@ interface Recorded {
   at: number;
 }
 
+type Instrument = "xylophone" | "marimba" | "musicbox" | "harp";
+
+const INSTRUMENTS: { id: Instrument; name: string; emoji: string; wave: "triangle" | "sine" | "square"; dur: number; gain: number; attack?: number }[] = [
+  { id: "xylophone", name: "Xylophone", emoji: "🔔", wave: "triangle", dur: 0.85, gain: 0.9 },
+  { id: "marimba", name: "Marimba", emoji: "🪵", wave: "sine", dur: 0.45, gain: 1.0 },
+  { id: "musicbox", name: "Music Box", emoji: "✨", wave: "square", dur: 0.7, gain: 0.45 },
+  { id: "harp", name: "Harp", emoji: "🪕", wave: "sine", dur: 1.2, gain: 0.85, attack: 0.05 },
+];
+
+const SPEEDS = [
+  { label: "🐢 Slow", mult: 0.75 },
+  { label: "🎵 Normal", mult: 1.0 },
+  { label: "🐇 Fast", mult: 1.3 },
+];
+
 /** Xylophone with play-along songs and a tiny recorder. Sounds are made on the device. */
 export default function MusicMaker() {
   const [songId, setSongId] = useState<string | null>(null);
   const [pos, setPos] = useState(0);
   const [lit, setLit] = useState<number | null>(null);
+  const [instrument, setInstrument] = useState<Instrument>("xylophone");
+  const [speedMult, setSpeedMult] = useState(1.0);
   const [recording, setRecording] = useState(false);
   const [recorded, setRecorded] = useState<Recorded[]>([]);
   const [message, setMessage] = useState("");
   const startedAt = useRef(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
+  const activeInst = INSTRUMENTS.find((i) => i.id === instrument) ?? INSTRUMENTS[0];
   const song = SONGS.find((s) => s.id === songId) ?? null;
   const notes = useMemo(() => (song ? parseSong(song.notes) : []), [song]);
   const target = song && pos < notes.length ? notes[pos].midi : null;
@@ -36,7 +54,12 @@ export default function MusicMaker() {
   }
 
   function hit(midi: number) {
-    playNote(midi, { dur: 0.9, gain: 0.9, wave: "triangle" });
+    playNote(midi, {
+      dur: activeInst.dur,
+      gain: activeInst.gain,
+      wave: activeInst.wave,
+      attack: activeInst.attack,
+    });
     flash(midi);
     awardSticker("music:first-notes");
     if (recording) setRecorded((r) => [...r, { midi, at: performance.now() - startedAt.current }]);
@@ -62,11 +85,17 @@ export default function MusicMaker() {
     if (!song) return;
     const a = audio();
     if (!a) return;
-    const beat = 60 / song.tempo;
+    const beat = 60 / (song.tempo * speedMult);
     let t = a.ctx.currentTime + 0.1;
     for (const n of notes) {
-      playNote(n.midi, { when: t, dur: n.beats * beat * 0.95, gain: 0.8 });
-      const delay = (t - a.ctx.currentTime) * 1000;
+      playNote(n.midi, {
+        when: t,
+        dur: n.beats * beat * 0.95,
+        gain: activeInst.gain,
+        wave: activeInst.wave,
+        attack: activeInst.attack,
+      });
+      const delay = Math.max(0, (t - a.ctx.currentTime) * 1000);
       timers.current.push(setTimeout(() => flash(n.midi), delay));
       t += n.beats * beat;
     }
@@ -89,9 +118,14 @@ export default function MusicMaker() {
     recorded.forEach((n) => {
       timers.current.push(
         setTimeout(() => {
-          playNote(n.midi, { dur: 0.9, gain: 0.9 });
+          playNote(n.midi, {
+            dur: activeInst.dur,
+            gain: activeInst.gain,
+            wave: activeInst.wave,
+            attack: activeInst.attack,
+          });
           flash(n.midi);
-        }, n.at)
+        }, n.at / speedMult)
       );
     });
     if (recorded.length >= 4) awardSticker("music:composer");
@@ -130,6 +164,38 @@ export default function MusicMaker() {
             <span className="text-sm font-semibold text-gray-700">Note {Math.min(pos + 1, notes.length)} of {notes.length}</span>
           </div>
         )}
+
+        {/* Instruments & Speed */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3">
+          <div className="flex items-center gap-1.5 overflow-x-auto text-xs font-bold text-gray-600">
+            <span>Sound:</span>
+            {INSTRUMENTS.map((inst) => (
+              <button
+                key={inst.id}
+                type="button"
+                onClick={() => setInstrument(inst.id)}
+                className={`flex items-center gap-1 rounded-xl border-2 px-2.5 py-1 text-xs font-bold transition-all ${instrument === inst.id ? "border-brand-500 bg-brand-50 text-brand-900" : "border-gray-200 bg-white text-gray-700"}`}
+              >
+                <span>{inst.emoji}</span>
+                {inst.name}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-1.5 text-xs font-bold text-gray-600">
+            <span>Tempo:</span>
+            {SPEEDS.map((sp) => (
+              <button
+                key={sp.mult}
+                type="button"
+                onClick={() => setSpeedMult(sp.mult)}
+                className={`rounded-lg border px-2 py-0.5 text-xs font-semibold ${speedMult === sp.mult ? "border-brand-500 bg-brand-500 text-white" : "border-gray-200 bg-white text-gray-700"}`}
+              >
+                {sp.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* Xylophone — horizontally scrollable on small screens, each bar min 44px wide */}

@@ -50,6 +50,24 @@ const PRINTABLE_ACTIVITIES = [
     printPath: "/print/phoneme-boxes",
   },
 
+  {
+    id: "print-alphabet-tracing",
+    title: "Letter Formation & Tracing",
+    skillArea: "Phonics",
+    ageRange: "Ages 4–6",
+    emoji: "✍️",
+    colour: "from-rose-400 to-red-500",
+    description: "Handwriting cards grouped by letter shapes with start dots and dotted stroke lines.",
+    activities: [
+      "Print the letter tracing sheet.",
+      "Trace each letter with a finger first.",
+      "Use a pencil or crayon starting from the top dot.",
+      "Practise uppercase and lowercase pairs.",
+      "Write your name on the bottom line.",
+    ],
+    printPath: "/print/alphabet-tracing",
+  },
+
   // ── Mathematics ───────────────────────────────────────────────────────────
   {
     id: "print-ten-frame",
@@ -101,6 +119,38 @@ const PRINTABLE_ACTIVITIES = [
       "Try the numbers: 13, 25, 34, 47, 50.",
     ],
     printPath: "/print/place-value-mats",
+  },
+  {
+    id: "print-clock-faces",
+    title: "Clock Faces & Telling Time",
+    skillArea: "Mathematics",
+    ageRange: "Ages 5–7",
+    emoji: "🕒",
+    colour: "from-sky-400 to-indigo-500",
+    description: "Read hours and half-hours, and draw hands on clock faces to match daily routines.",
+    activities: [
+      "Print the clock sheet.",
+      "Read the clocks on the left side and write the time.",
+      "Draw the short hour hand and long minute hand on the blank clocks.",
+      "Solve the challenge question at the bottom.",
+    ],
+    printPath: "/print/clock-faces",
+  },
+  {
+    id: "print-fraction-circles",
+    title: "Fraction Circles Cut & Match",
+    skillArea: "Mathematics",
+    ageRange: "Ages 6–8",
+    emoji: "🍕",
+    colour: "from-fuchsia-400 to-purple-500",
+    description: "Cut out slices for 1/2, 1/3, 1/4 and compare how parts make a whole circle.",
+    activities: [
+      "Print the fraction circle page.",
+      "Cut along the dotted lines.",
+      "Layer 1/4 pieces over 1/2 to see how many make a half.",
+      "Complete the fraction detective questions.",
+    ],
+    printPath: "/print/fraction-circles",
   },
 
   // ── Reading ───────────────────────────────────────────────────────────────
@@ -156,6 +206,23 @@ const PRINTABLE_ACTIVITIES = [
       "Observe the same thing again tomorrow — what changed?",
     ],
     printPath: "/print/observation-journal",
+  },
+  {
+    id: "print-weather-tracker",
+    title: "Weekly Weather & Sky Journal",
+    skillArea: "Science",
+    ageRange: "Ages 4–7",
+    emoji: "🌤️",
+    colour: "from-emerald-400 to-teal-500",
+    description: "A 7-day weather observation log with cloud spotter guide and temperature notes.",
+    activities: [
+      "Print the weekly log.",
+      "Check the sky every morning or afternoon.",
+      "Draw what the sky looks like in the daily box.",
+      "Circle the matching weather symbol.",
+      "Identify the cloud type with the cloud guide.",
+    ],
+    printPath: "/print/weather-tracker",
   },
 ];
 
