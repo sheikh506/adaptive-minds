@@ -6,8 +6,12 @@ import { setMusicDucked } from "@/components/fun/audio";
 const OFF_KEY = "am-voice-off";
 export const VOICE_EVENT = "am-voice-change";
 
+let activeAudio: HTMLAudioElement | null = null;
+let currentPlayId = 0;
+const audioCache = new Map<string, string>();
+
 export function speechSupported(): boolean {
-  return typeof window !== "undefined" && "speechSynthesis" in window;
+  return typeof window !== "undefined" && (typeof Audio !== "undefined" || "speechSynthesis" in window);
 }
 
 /** The friendly helper voice is on unless the child (or a grown-up) switched it off. */
@@ -66,22 +70,109 @@ export function makeUtterance(
   return u;
 }
 
-/** Says something kindly, if the helper voice is on. Replaces whatever was being said. */
-export function say(text: string, opts: { rate?: number; pitch?: number; lang?: string; onEnd?: () => void } = {}) {
-  if (!speechSupported() || !voiceEnabled()) {
+/**
+ * Speaks kindly with a warm, natural Western teacher voice.
+ * Prioritizes high-definition Neural TTS audio streaming, with automatic fallback to Web Speech.
+ */
+export function say(
+  text: string,
+  opts: { rate?: number; pitch?: number; lang?: string; voice?: string; onEnd?: () => void } = {}
+) {
+  if (!voiceEnabled()) {
     opts.onEnd?.();
     return;
   }
-  window.speechSynthesis.cancel();
-  const u = makeUtterance(text, opts);
-  if (opts.onEnd) {
-    u.onend = opts.onEnd;
-    u.onerror = opts.onEnd;
+
+  stopSpeaking();
+  const playId = ++currentPlayId;
+  const clean = prepareSpeech(text);
+  if (!clean) {
+    opts.onEnd?.();
+    return;
   }
-  window.speechSynthesis.speak(u);
+
+  // Determine requested teacher voice
+  const preferredVoice = opts.voice ?? (opts.lang?.startsWith("en-US") ? "en-US-JennyNeural" : "en-GB-SoniaNeural");
+  const cacheKey = `${preferredVoice}:${clean}`;
+
+  // Helper for synth fallback
+  const fallbackToSpeechSynthesis = () => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      opts.onEnd?.();
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const u = makeUtterance(clean, opts);
+    u.onend = () => {
+      setMusicDucked(false);
+      opts.onEnd?.();
+    };
+    u.onerror = () => {
+      setMusicDucked(false);
+      opts.onEnd?.();
+    };
+    window.speechSynthesis.speak(u);
+  };
+
+  // Try Neural TTS Audio streaming
+  try {
+    const playBlobUrl = (url: string) => {
+      if (playId !== currentPlayId) return;
+      const audio = new Audio(url);
+      activeAudio = audio;
+      setMusicDucked(true);
+
+      audio.onended = () => {
+        if (activeAudio === audio) activeAudio = null;
+        setMusicDucked(false);
+        opts.onEnd?.();
+      };
+
+      audio.onerror = () => {
+        if (activeAudio === audio) activeAudio = null;
+        setMusicDucked(false);
+        fallbackToSpeechSynthesis();
+      };
+
+      audio.play().catch(() => {
+        if (activeAudio === audio) activeAudio = null;
+        fallbackToSpeechSynthesis();
+      });
+    };
+
+    if (audioCache.has(cacheKey)) {
+      playBlobUrl(audioCache.get(cacheKey)!);
+      return;
+    }
+
+    const ttsUrl = `/api/tts?text=${encodeURIComponent(clean)}&voice=${encodeURIComponent(preferredVoice)}`;
+    fetch(ttsUrl)
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`TTS failed with status ${res.status}`);
+        const blob = await res.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        audioCache.set(cacheKey, objectUrl);
+        playBlobUrl(objectUrl);
+      })
+      .catch(() => {
+        if (playId === currentPlayId) {
+          fallbackToSpeechSynthesis();
+        }
+      });
+  } catch {
+    fallbackToSpeechSynthesis();
+  }
 }
 
 export function stopSpeaking() {
-  if (speechSupported()) window.speechSynthesis.cancel();
+  currentPlayId++;
+  if (activeAudio) {
+    activeAudio.pause();
+    activeAudio.currentTime = 0;
+    activeAudio = null;
+  }
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
   setMusicDucked(false);
 }
