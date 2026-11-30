@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { awardSticker } from "@/lib/stickers";
 import { playNote } from "./audio";
 import { say } from "./voice";
+import { playAnimalSound } from "./animal-audio";
 
 type GameId = "memory" | "animals" | "bubbles" | "breathe" | "simon" | "catcher" | "colortap" | "riddles";
 
@@ -195,15 +196,26 @@ function Animals() {
   const [picked, setPicked] = useState<string | null>(null);
   const [order, setOrder] = useState<typeof ANIMALS>([]);
   const [options, setOptions] = useState<typeof ANIMALS>([]);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   const target = order[round];
+
+  const playCurrentSound = useCallback((animalName: string) => {
+    setIsPlaying(true);
+    playAnimalSound(animalName);
+    setTimeout(() => setIsPlaying(false), 1400);
+  }, []);
 
   const setup = useCallback((r: number, ord: typeof ANIMALS) => {
     const t = ord[r];
     if (!t) return;
     setOptions(shuffled([t, ...shuffled(ANIMALS.filter((a) => a.name !== t.name)).slice(0, 2)]));
     setPicked(null);
-  }, []);
+    // Play acoustic animal sound when round starts
+    setTimeout(() => {
+      playCurrentSound(t.name);
+    }, 300);
+  }, [playCurrentSound]);
 
   const restart = useCallback(() => {
     const ord = shuffled(ANIMALS).slice(0, ROUNDS);
@@ -223,12 +235,22 @@ function Animals() {
   function choose(name: string) {
     if (picked || !target) return;
     setPicked(name);
-    if (name === target.name) setScore((s) => s + 1);
-    say(`${target.sound}! That is a ${target.name}.`);
+    if (name === target.name) {
+      setScore((s) => s + 1);
+      playAnimalSound(target.name);
+      setTimeout(() => {
+        say(`That's right! That is a ${target.name}!`);
+      }, 700);
+    } else {
+      playAnimalSound(target.name);
+      setTimeout(() => {
+        say(`Good try! That sound was a ${target.name}.`);
+      }, 700);
+    }
     setTimeout(() => {
       setRound((r) => r + 1);
       setup(round + 1, order);
-    }, 1800);
+    }, 2400);
   }
 
   if (finished) {
@@ -247,19 +269,65 @@ function Animals() {
 
   return (
     <div className="stat-card max-w-md space-y-4 text-center">
-      <p className="text-sm font-semibold text-gray-600">Round {round + 1} of {ROUNDS}</p>
-      <p className="text-3xl font-extrabold text-brand-700">“{target.sound}!”</p>
-      <button type="button" onClick={() => say(`${target.sound}!`)} className="btn-chunky bg-sky-500 px-4 py-2 text-white">
-        🔊 Hear sound
-      </button>
-      <p className="font-bold text-gray-900">Who makes this sound?</p>
+      <div className="flex items-center justify-between text-xs font-bold text-gray-500 border-b pb-2">
+        <span>Round {round + 1} of {ROUNDS}</span>
+        <span className="text-brand-600 font-extrabold">Score: {score}</span>
+      </div>
+
+      {/* Prominent Acoustic Sound Player without spoiler text */}
+      <div className="rounded-3xl bg-gradient-to-b from-sky-50 to-indigo-50/60 p-5 border-2 border-sky-100 space-y-3">
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => playCurrentSound(target.name)}
+            title="Listen to the animal sound"
+            className={`group relative flex items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-500 px-6 py-4 text-white shadow-md transition-all hover:scale-105 active:scale-95 ${
+              isPlaying ? "ring-4 ring-sky-300 scale-105 animate-pulse" : ""
+            }`}
+          >
+            <span className="text-3xl" aria-hidden="true">
+              {isPlaying ? "🔊" : "👂"}
+            </span>
+            <span className="text-lg font-black tracking-wide">
+              {isPlaying ? "Playing Animal Sound..." : "Play Animal Sound"}
+            </span>
+          </button>
+        </div>
+        <p className="text-xs font-bold text-gray-600">
+          🎧 Listen closely to the sound! Who makes it?
+        </p>
+      </div>
+
+      <p className="font-extrabold text-gray-900 text-base">Which animal did you hear?</p>
+
+      {/* 3 Animal Choice Cards with Emoji & Name */}
       <div className="grid grid-cols-3 gap-3">
         {options.map((o) => {
-          const state = picked ? (o.name === target.name ? "bg-green-100 ring-4 ring-green-400" : o.name === picked ? "bg-red-50 ring-2 ring-red-300" : "bg-white") : "bg-white";
+          const isTarget = o.name === target.name;
+          const isChosen = o.name === picked;
+          let state = "bg-white hover:border-brand-300 hover:shadow-md";
+          if (picked) {
+            if (isTarget) {
+              state = "bg-emerald-50 border-emerald-400 ring-4 ring-emerald-300 scale-105 shadow-md";
+            } else if (isChosen) {
+              state = "bg-rose-50 border-rose-300 opacity-60";
+            } else {
+              state = "bg-white opacity-40";
+            }
+          }
+
           return (
-            <button key={o.name} type="button" onClick={() => choose(o.name)} className={`btn-chunky py-4 ${state}`}>
-              <span className="block text-5xl" aria-hidden="true">{o.emoji}</span>
-              <span className="mt-1 block text-sm font-bold text-gray-800">{o.name}</span>
+            <button
+              key={o.name}
+              type="button"
+              disabled={!!picked}
+              onClick={() => choose(o.name)}
+              className={`btn-chunky flex flex-col items-center justify-center py-4 border-2 transition-all ${state}`}
+            >
+              <span className="block text-5xl transition-transform group-hover:scale-110" aria-hidden="true">
+                {o.emoji}
+              </span>
+              <span className="mt-2 block text-sm font-black text-gray-800">{o.name}</span>
             </button>
           );
         })}
