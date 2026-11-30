@@ -235,22 +235,17 @@ function Animals() {
   function choose(name: string) {
     if (picked || !target) return;
     setPicked(name);
-    if (name === target.name) {
+    const isCorrect = name === target.name;
+    if (isCorrect) {
       setScore((s) => s + 1);
-      playAnimalSound(target.name);
-      setTimeout(() => {
-        say(`That's right! That is a ${target.name}!`);
-      }, 700);
+      say(`That's right! A ${target.name} says ${target.sound}!`);
     } else {
-      playAnimalSound(target.name);
-      setTimeout(() => {
-        say(`Good try! That sound was a ${target.name}.`);
-      }, 700);
+      say(`Good try! That sound was a ${target.name}. A ${target.name} says ${target.sound}!`);
     }
     setTimeout(() => {
       setRound((r) => r + 1);
       setup(round + 1, order);
-    }, 2400);
+    }, 2000);
   }
 
   if (finished) {
