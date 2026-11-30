@@ -1,10 +1,19 @@
 "use client";
 
-import { bestVoice, prepareSpeech, wobble } from "@/lib/voice-style";
+import {
+  DEFAULT_PERSONA_ID,
+  VOICE_PERSONAS,
+  type VoicePersona,
+  bestVoice,
+  getVoicePersona,
+  prepareSpeech,
+  wobble,
+} from "@/lib/voice-style";
 import { setMusicDucked } from "@/components/fun/audio";
 import VOICE_MANIFEST from "@/lib/voice-manifest.json";
 
 const OFF_KEY = "am-voice-off";
+const PERSONA_KEY = "am-voice-persona";
 export const VOICE_EVENT = "am-voice-change";
 
 const PRELOADED_VOICES = VOICE_MANIFEST as Record<string, string>;
@@ -37,6 +46,27 @@ export function setVoiceEnabled(on: boolean) {
   window.dispatchEvent(new Event(VOICE_EVENT));
 }
 
+/** Get the currently selected teacher persona */
+export function getActivePersona(): VoicePersona {
+  if (typeof window === "undefined") return getVoicePersona(DEFAULT_PERSONA_ID);
+  try {
+    const saved = localStorage.getItem(PERSONA_KEY);
+    return getVoicePersona(saved ?? DEFAULT_PERSONA_ID);
+  } catch {
+    return getVoicePersona(DEFAULT_PERSONA_ID);
+  }
+}
+
+/** Change active teacher persona and notify all components */
+export function setActivePersona(personaId: string) {
+  try {
+    localStorage.setItem(PERSONA_KEY, personaId);
+  } catch {
+    /* storage unavailable: ignore */
+  }
+  window.dispatchEvent(new Event(VOICE_EVENT));
+}
+
 // Browsers load their voice list lazily; asking early (and again on change) means the first sentence
 // already gets the natural voice instead of the robotic default.
 if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -50,16 +80,22 @@ if (typeof window !== "undefined" && "speechSynthesis" in window) {
  */
 export function makeUtterance(
   text: string,
-  opts: { rate?: number; pitch?: number; lang?: string } = {}
+  opts: { rate?: number; pitch?: number; lang?: string; personaId?: string } = {}
 ): SpeechSynthesisUtterance {
   const prepared = prepareSpeech(text);
   const u = new SpeechSynthesisUtterance(prepared);
-  // Natural, gentle teacher cadence: unhurried (0.88 - 0.90) and warm grounded pitch (0.98 - 1.0)
-  u.rate = wobble(opts.rate ?? 0.89, 0.02);
-  u.pitch = wobble(opts.pitch ?? 0.99, 0.02);
+  const persona = opts.personaId ? getVoicePersona(opts.personaId) : getActivePersona();
+  
+  // Natural, gentle teacher cadence: unhurried and warm grounded pitch
+  const targetRate = opts.rate ?? persona.speechRate ?? 0.89;
+  const targetPitch = opts.pitch ?? persona.speechPitch ?? 0.99;
+  u.rate = wobble(targetRate, 0.02);
+  u.pitch = wobble(targetPitch, 0.02);
   u.volume = 1;
+
+  const targetLang = opts.lang ?? (persona.accent === "US" ? "en-US" : persona.accent === "AU" ? "en-AU" : "en-GB");
   const availableVoices = window.speechSynthesis.getVoices();
-  const v = bestVoice(availableVoices, opts.lang ?? "en-GB");
+  const v = bestVoice(availableVoices, targetLang);
   if (v) {
     u.voice = v;
     u.lang = v.lang;
@@ -78,7 +114,14 @@ export function makeUtterance(
  */
 export function say(
   text: string,
-  opts: { rate?: number; pitch?: number; lang?: string; voice?: string; onEnd?: () => void } = {}
+  opts: {
+    rate?: number;
+    pitch?: number;
+    lang?: string;
+    voice?: string;
+    personaId?: string;
+    onEnd?: () => void;
+  } = {}
 ) {
   if (!voiceEnabled()) {
     opts.onEnd?.();
@@ -93,8 +136,17 @@ export function say(
     return;
   }
 
-  // Determine requested teacher voice
-  const preferredVoice = opts.voice ?? (opts.lang?.startsWith("en-US") ? "en-US-JennyNeural" : "en-GB-SoniaNeural");
+  // Determine requested teacher persona & voice
+  const activePersona = opts.personaId ? getVoicePersona(opts.personaId) : getActivePersona();
+  let preferredVoice = opts.voice ?? activePersona.voiceId;
+  
+  // If specific language was requested (e.g. US / UK accent test in Phonics), align voice accordingly
+  if (opts.lang?.startsWith("en-US") && !opts.voice) {
+    preferredVoice = activePersona.accent === "US" ? activePersona.voiceId : "en-US-JennyNeural";
+  } else if (opts.lang?.startsWith("en-GB") && !opts.voice) {
+    preferredVoice = activePersona.accent === "UK" ? activePersona.voiceId : "en-GB-SoniaNeural";
+  }
+
   const cacheKey = `${preferredVoice}:${clean}`;
 
   // Helper for synth fallback
@@ -104,7 +156,7 @@ export function say(
       return;
     }
     window.speechSynthesis.cancel();
-    const u = makeUtterance(clean, opts);
+    const u = makeUtterance(clean, { ...opts, personaId: activePersona.id });
     u.onend = () => {
       setMusicDucked(false);
       opts.onEnd?.();
@@ -116,7 +168,7 @@ export function say(
     window.speechSynthesis.speak(u);
   };
 
-  // Try pre-rendered studio teacher audio first, then Neural TTS API, then Web Speech fallback
+  // Try pre-rendered studio teacher audio first (if using default Sonia voice), then Neural TTS API, then Web Speech fallback
   try {
     const playAudioUrl = (url: string) => {
       if (playId !== currentPlayId) return;
@@ -142,8 +194,8 @@ export function say(
       });
     };
 
-    // 1. Direct hit from pre-rendered studio teacher voice library
-    if (PRELOADED_VOICES[clean]) {
+    // 1. Direct hit from pre-rendered studio teacher voice library (for Sonia voice clips)
+    if (preferredVoice === "en-GB-SoniaNeural" && PRELOADED_VOICES[clean]) {
       playAudioUrl(PRELOADED_VOICES[clean]);
       return;
     }
@@ -154,7 +206,7 @@ export function say(
       return;
     }
 
-    // 3. Dynamic TTS endpoint
+    // 3. Dynamic TTS endpoint with neural persona
     const ttsUrl = `/api/tts?text=${encodeURIComponent(clean)}&voice=${encodeURIComponent(preferredVoice)}`;
     fetch(ttsUrl)
       .then(async (res) => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { makeUtterance } from "@/components/fun/voice";
+import { say, stopSpeaking } from "@/components/fun/voice";
 
 import { Volume2, Play, CheckCircle2, RotateCcw, ArrowRight, Sparkles, BookOpen, Star } from "lucide-react";
 
@@ -104,9 +104,7 @@ export default function EALPathway() {
   })();
 
   const speakText = (text: string) => {
-    if (typeof window === "undefined" || !window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(makeUtterance(text, { rate: 0.85, lang: accent === "US" ? "en-US" : "en-GB" }));
+    say(text, { rate: 0.85, lang: accent === "US" ? "en-US" : "en-GB" });
   };
 
   const checkGameAnswer = (word: string, target: string) => {

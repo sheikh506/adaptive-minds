@@ -9,35 +9,42 @@ const DEFAULT_VOICE = "en-GB-SoniaNeural";
 
 // Allowed natural teacher voices
 const ALLOWED_VOICES = new Set([
-  "en-GB-SoniaNeural", // UK soft female teacher
-  "en-GB-MaisieNeural", // UK friendly female
-  "en-US-JennyNeural", // US warm articulate female teacher
-  "en-US-AriaNeural",  // US natural female educator
-  "en-AU-NatashaNeural", // AU friendly female teacher
+  "en-GB-SoniaNeural", // UK gentle female teacher
+  "en-GB-MaisieNeural", // UK lively female storyteller
+  "en-GB-RyanNeural", // UK supportive male teacher
+  "en-US-JennyNeural", // US cheerful female teacher
+  "en-US-AriaNeural",  // US inspiring female coach
+  "en-US-ChristopherNeural", // US encouraging male tutor
+  "en-AU-NatashaNeural", // AU upbeat female teacher
 ]);
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const rawText = searchParams.get("text") ?? "";
   const requestedVoice = searchParams.get("voice") ?? DEFAULT_VOICE;
+  const requestedRate = searchParams.get("rate");
+  const requestedPitch = searchParams.get("pitch");
 
   const text = prepareSpeech(rawText);
   if (!text || text.length === 0) {
     return new NextResponse("Text parameter required", { status: 400 });
   }
 
-  // Safety length limit (500 chars)
-  const clipped = text.slice(0, 500);
+  // Safety length limit (600 chars)
+  const clipped = text.slice(0, 600);
   const voice = ALLOWED_VOICES.has(requestedVoice) ? requestedVoice : DEFAULT_VOICE;
 
   try {
+    const rate = requestedRate ? requestedRate : "-3%";
+    const pitch = requestedPitch ? requestedPitch : "+0Hz";
+
     const tts = new EdgeTTS({
       voice,
       lang: voice.startsWith("en-US") ? "en-US" : voice.startsWith("en-AU") ? "en-AU" : "en-GB",
       outputFormat: "audio-24khz-48kbitrate-mono-mp3",
       saveSubtitles: false,
-      rate: "-4%", // Gentle, unhurried teacher cadence
-      pitch: "+0Hz", // Grounded natural warm tone
+      rate,
+      pitch,
       timeout: 8000,
     });
 

@@ -22,7 +22,7 @@ import WhyCard from "@/components/exercises/WhyCard";
 import MusicToggle from "@/components/fun/MusicToggle";
 import SfxToggle from "@/components/fun/SfxToggle";
 import { playSfx } from "@/components/fun/sfx";
-import { makeUtterance } from "@/components/fun/voice";
+import { say, stopSpeaking } from "@/components/fun/voice";
 import { recordQuestDone } from "@/lib/stickers";
 import {
   fetchNextQuestion,
@@ -71,27 +71,20 @@ function usePreReaderSpeech(defaultOn = false) {
     });
 
   const stop = useCallback(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-    }
+    stopSpeaking();
+    setIsSpeaking(false);
   }, []);
 
   const speak = useCallback(
     (text: string, onEnd?: () => void) => {
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
       if (!text.trim()) return;
-
-      // The same polite, friendly voice as the story books (and the music dips while it talks)
-      const utterance = makeUtterance(text);
-      utterance.onstart = () => setIsSpeaking(true);
-      utterance.onend = () => {
-        setIsSpeaking(false);
-        onEnd?.();
-      };
-      utterance.onerror = () => setIsSpeaking(false);
-      window.speechSynthesis.speak(utterance);
+      setIsSpeaking(true);
+      say(text, {
+        onEnd: () => {
+          setIsSpeaking(false);
+          onEnd?.();
+        },
+      });
     },
     []
   );

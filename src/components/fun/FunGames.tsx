@@ -5,17 +5,31 @@ import { awardSticker } from "@/lib/stickers";
 import { playNote } from "./audio";
 import { say } from "./voice";
 
-type GameId = "memory" | "animals" | "bubbles" | "breathe";
+type GameId = "memory" | "animals" | "bubbles" | "breathe" | "simon" | "catcher" | "colortap" | "riddles";
 
 const GAMES: { id: GameId; emoji: string; title: string; blurb: string }[] = [
-  { id: "memory", emoji: "🧩", title: "Memory Match", blurb: "Find the matching pairs." },
-  { id: "animals", emoji: "🐾", title: "Animal Sounds", blurb: "Who makes this sound?" },
-  { id: "bubbles", emoji: "🫧", title: "Bubble Pop", blurb: "Pop 20 bubbles. No timer!" },
-  { id: "breathe", emoji: "🧘", title: "Calm Cloud", blurb: "Breathe slowly with the cloud." },
+  { id: "memory", emoji: "🧩", title: "Memory Match", blurb: "Flip cards and find all the matching pairs." },
+  { id: "animals", emoji: "🐾", title: "Animal Sounds", blurb: "Listen closely — who makes this animal sound?" },
+  { id: "simon", emoji: "🎵", title: "Pattern Echo", blurb: "Watch and listen to the musical tune, then play it back!" },
+  { id: "catcher", emoji: "🍎", title: "Fruit Catcher", blurb: "Catch healthy falling fruits in your basket." },
+  { id: "colortap", emoji: "🎨", title: "Rainbow Tap", blurb: "Quickly tap the matching shapes and colors!" },
+  { id: "riddles", emoji: "❓", title: "Riddle Quest", blurb: "Solve fun rhyming riddles with your thinking cap on." },
+  { id: "bubbles", emoji: "🫧", title: "Bubble Pop", blurb: "Pop soothing floating bubbles. Relaxing and fun!" },
+  { id: "breathe", emoji: "🧘", title: "Calm Cloud", blurb: "Breathe slowly with the gentle expanding cloud." },
 ];
+
+function shuffled<T>(items: readonly T[]): T[] {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 export default function FunGames({ initial = "memory" }: { initial?: GameId }) {
   const [game, setGame] = useState<GameId>(initial);
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2" role="group" aria-label="Pick a game">
@@ -25,56 +39,53 @@ export default function FunGames({ initial = "memory" }: { initial?: GameId }) {
             type="button"
             onClick={() => setGame(g.id)}
             aria-pressed={game === g.id}
-            className={`btn-chunky px-4 py-2 text-sm ${game === g.id ? "bg-brand-500 text-white" : "bg-white text-gray-800"}`}
+            className={`btn-chunky px-4 py-2 text-sm font-bold transition-all ${
+              game === g.id ? "bg-brand-500 text-white scale-105" : "bg-white text-gray-800 hover:bg-gray-50"
+            }`}
           >
             {g.emoji} {g.title}
           </button>
         ))}
       </div>
-      <p className="text-sm text-gray-600">{GAMES.find((g) => g.id === game)?.blurb}</p>
+
+      <p className="text-sm font-semibold text-gray-700 bg-gray-50 px-3 py-1.5 rounded-xl border border-gray-200 inline-block">
+        {GAMES.find((g) => g.id === game)?.blurb}
+      </p>
+
       {game === "memory" && <Memory />}
       {game === "animals" && <Animals />}
+      {game === "simon" && <SoundSimon />}
+      {game === "catcher" && <FruitCatcher />}
+      {game === "colortap" && <ColorTap />}
+      {game === "riddles" && <RiddleQuest />}
       {game === "bubbles" && <Bubbles />}
       {game === "breathe" && <Breathe />}
     </div>
   );
 }
 
-// ─── Memory Match ───────────────────────────────────────────────────────────
-//
-// Executive-function framing: working memory + inhibitory control.
-// The child must hold the positions of hidden cards in mind (working memory)
-// and resist the urge to flip a third card before checking the pair (inhibition).
-// No timer. No score comparison. Tries count is for self-reflection, not ranking.
-
-const FACE_POOL = ["🐶", "🐱", "🐸", "🦁", "🐼", "🐙", "🐰", "🐢", "🦋", "🐝", "🦊", "🐧", "🐬", "🦄"];
-const PAIRS = 6;
-
-function shuffled<T>(items: T[]): T[] {
-  const a = [...items];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
+// ─── 1. Memory Match ────────────────────────────────────────────────────────
+const FACE_POOL = [
+  "🐶", "🐱", "🐸", "🦁", "🐼", "🐙", "🐰", "🐢", "🦋", "🐝",
+  "🦊", "🐧", "🐬", "🦄", "🐘", "🦒", "🦓", "🦉", "🐨", "🦀",
+  "🍓", "🍎", "🍉", "🍌", "🚀", "⭐", "🌈", "🍦", "🎨", "🎈",
+];
 
 function Memory() {
+  const [pairsCount, setPairsCount] = useState<4 | 6 | 8>(6);
   const [deck, setDeck] = useState<string[]>([]);
   const [open, setOpen] = useState<number[]>([]);
   const [matched, setMatched] = useState<number[]>([]);
   const [tries, setTries] = useState(0);
 
   const reset = useCallback(() => {
-    // A fresh set of animals every game, so it is never the same twice
-    const faces = shuffled(FACE_POOL).slice(0, PAIRS);
+    const faces = shuffled(FACE_POOL).slice(0, pairsCount);
     setDeck(shuffled([...faces, ...faces]));
     setOpen([]);
     setMatched([]);
     setTries(0);
-  }, []);
+  }, [pairsCount]);
 
-  // shuffle after mount so server and client markup match
   useEffect(() => reset(), [reset]);
 
   const won = deck.length > 0 && matched.length === deck.length;
@@ -90,7 +101,7 @@ function Memory() {
       setTries((t) => t + 1);
       const [a, b] = next;
       if (deck[a] === deck[b]) {
-        playNote(76, { dur: 0.4 });
+        playNote(76, { dur: 0.4, gain: 0.8 });
         setMatched((m) => [...m, a, b]);
         setOpen([]);
       } else {
@@ -101,11 +112,23 @@ function Memory() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-2 text-xs text-indigo-800 max-w-md">
-        <strong>Brain skill: Working memory.</strong> Try to remember where the matching animals are hiding!
-        Flip two cards. If they match, great — they stay open. If not, they flip back. Remember where they were!
+      <div className="flex items-center gap-3">
+        <span className="text-xs font-bold text-gray-600">Difficulty:</span>
+        {([4, 6, 8] as const).map((cnt) => (
+          <button
+            key={cnt}
+            type="button"
+            onClick={() => setPairsCount(cnt)}
+            className={`btn-chunky px-3 py-1 text-xs font-bold ${
+              pairsCount === cnt ? "bg-brand-500 text-white" : "bg-white text-gray-700"
+            }`}
+          >
+            {cnt === 4 ? "Easy (4 pairs)" : cnt === 6 ? "Classic (6 pairs)" : "Pro (8 pairs)"}
+          </button>
+        ))}
       </div>
-      <div className="grid max-w-md grid-cols-4 gap-3">
+
+      <div className={`grid max-w-lg gap-3 ${pairsCount === 8 ? "grid-cols-4" : "grid-cols-4"}`}>
         {deck.map((face, i) => {
           const shown = open.includes(i) || matched.includes(i);
           return (
@@ -114,20 +137,22 @@ function Memory() {
               type="button"
               onClick={() => flip(i)}
               aria-label={shown ? face : "Hidden card"}
-              className={`btn-chunky aspect-square text-4xl ${shown ? "bg-white" : "bg-gradient-to-br from-fuchsia-500 to-indigo-500 text-white"}`}
+              className={`btn-chunky aspect-square text-4xl shadow-sm transition-transform active:scale-95 ${
+                shown ? "bg-white border-2 border-brand-300" : "bg-gradient-to-br from-fuchsia-500 to-indigo-500 text-white"
+              }`}
             >
-              {shown ? face : "?"}
+              {shown ? face : "❓"}
             </button>
           );
         })}
       </div>
+
       <div className="flex items-center gap-3 flex-wrap">
         <span className="font-semibold text-gray-700">Tries: {tries}</span>
         <button type="button" onClick={reset} className="btn-chunky bg-white px-4 py-2 text-gray-800">New game</button>
         {won && (
           <span role="status" className="font-bold text-green-700">
-            You found them all in {tries} {tries === 1 ? "try" : "tries"}! 🎉
-            {tries <= 8 ? " Excellent memory!" : " Well done — keep practising!"}
+            You found all {pairsCount} pairs in {tries} {tries === 1 ? "try" : "tries"}! 🎉
           </span>
         )}
       </div>
@@ -135,8 +160,7 @@ function Memory() {
   );
 }
 
-// ─── Animal Sounds ──────────────────────────────────────────────────────────
-
+// ─── 2. Animal Sounds ───────────────────────────────────────────────────────
 const ANIMALS = [
   { emoji: "🐄", name: "Cow", sound: "Moo" },
   { emoji: "🐑", name: "Sheep", sound: "Baa" },
@@ -153,13 +177,17 @@ const ANIMALS = [
   { emoji: "🦉", name: "Owl", sound: "Hoot" },
   { emoji: "🐭", name: "Mouse", sound: "Squeak" },
   { emoji: "🐺", name: "Wolf", sound: "Howl" },
-  { emoji: "🐘", name: "Elephant", sound: "Toot" },
+  { emoji: "🐘", name: "Elephant", sound: "Pawoo" },
+  { emoji: "🦃", name: "Turkey", sound: "Gobble" },
+  { emoji: "🐦", name: "Bird", sound: "Chirp" },
+  { emoji: "🐵", name: "Monkey", sound: "Ooh ooh aah aah" },
+  { emoji: "🐬", name: "Dolphin", sound: "Click click" },
+  { emoji: "🐧", name: "Penguin", sound: "Honk" },
+  { emoji: "🐻", name: "Bear", sound: "Growl" },
+  { emoji: "🦗", name: "Cricket", sound: "Chirp chirp" },
+  { emoji: "🦅", name: "Eagle", sound: "Screech" },
 ];
 const ROUNDS = 6;
-
-function speak(text: string) {
-  say(text, { rate: 0.89, pitch: 1.0 });
-}
 
 function Animals() {
   const [round, setRound] = useState(0);
@@ -196,7 +224,7 @@ function Animals() {
     if (picked || !target) return;
     setPicked(name);
     if (name === target.name) setScore((s) => s + 1);
-    speak(`${target.sound}! That is a ${target.name}.`);
+    say(`${target.sound}! That is a ${target.name}.`);
     setTimeout(() => {
       setRound((r) => r + 1);
       setup(round + 1, order);
@@ -205,10 +233,12 @@ function Animals() {
 
   if (finished) {
     return (
-      <div className="stat-card max-w-md text-center">
+      <div className="stat-card max-w-md text-center py-6">
         <p className="text-5xl" aria-hidden="true">🎉</p>
-        <p className="mt-2 text-xl font-bold">You got {score} out of {ROUNDS}!</p>
-        <button type="button" onClick={restart} className="btn-chunky mt-4 bg-brand-500 px-5 py-3 text-white">Play again</button>
+        <p className="mt-2 text-xl font-bold">You got {score} out of {ROUNDS} correct!</p>
+        <button type="button" onClick={restart} className="btn-chunky mt-4 bg-brand-500 px-5 py-3 text-white">
+          Play again
+        </button>
       </div>
     );
   }
@@ -219,15 +249,17 @@ function Animals() {
     <div className="stat-card max-w-md space-y-4 text-center">
       <p className="text-sm font-semibold text-gray-600">Round {round + 1} of {ROUNDS}</p>
       <p className="text-3xl font-extrabold text-brand-700">“{target.sound}!”</p>
-      <button type="button" onClick={() => speak(`${target.sound}!`)} className="btn-chunky bg-sky-500 px-4 py-2 text-white">🔊 Hear it</button>
-      <p className="font-bold text-gray-900">Who says that?</p>
+      <button type="button" onClick={() => say(`${target.sound}!`)} className="btn-chunky bg-sky-500 px-4 py-2 text-white">
+        🔊 Hear sound
+      </button>
+      <p className="font-bold text-gray-900">Who makes this sound?</p>
       <div className="grid grid-cols-3 gap-3">
         {options.map((o) => {
           const state = picked ? (o.name === target.name ? "bg-green-100 ring-4 ring-green-400" : o.name === picked ? "bg-red-50 ring-2 ring-red-300" : "bg-white") : "bg-white";
           return (
             <button key={o.name} type="button" onClick={() => choose(o.name)} className={`btn-chunky py-4 ${state}`}>
               <span className="block text-5xl" aria-hidden="true">{o.emoji}</span>
-              <span className="mt-1 block text-sm text-gray-800">{o.name}</span>
+              <span className="mt-1 block text-sm font-bold text-gray-800">{o.name}</span>
             </button>
           );
         })}
@@ -236,8 +268,403 @@ function Animals() {
   );
 }
 
-// ─── Bubble Pop ─────────────────────────────────────────────────────────────
+// ─── 3. Pattern Echo (Sound Simon) ──────────────────────────────────────────
+const SIMON_PADS = [
+  { id: 0, color: "bg-red-500 hover:bg-red-400 border-red-600", active: "bg-red-300 ring-4 ring-white", note: 60, name: "Red", emoji: "🔴" },
+  { id: 1, color: "bg-amber-400 hover:bg-amber-300 border-amber-500", active: "bg-amber-200 ring-4 ring-white", note: 64, name: "Yellow", emoji: "🟡" },
+  { id: 2, color: "bg-emerald-500 hover:bg-emerald-400 border-emerald-600", active: "bg-emerald-200 ring-4 ring-white", note: 67, name: "Green", emoji: "🟢" },
+  { id: 3, color: "bg-sky-500 hover:bg-sky-400 border-sky-600", active: "bg-sky-200 ring-4 ring-white", note: 72, name: "Blue", emoji: "🔵" },
+];
 
+function SoundSimon() {
+  const [seq, setSeq] = useState<number[]>([]);
+  const [playerIdx, setPlayerIdx] = useState(0);
+  const [activePad, setActivePad] = useState<number | null>(null);
+  const [isPlayingSeq, setIsPlayingSeq] = useState(false);
+  const [gameOver, setGameOver] = useState(false);
+  const [highScore, setHighScore] = useState(0);
+
+  function flash(padId: number, dur = 350) {
+    const pad = SIMON_PADS[padId];
+    playNote(pad.note, { dur: 0.4, gain: 0.9 });
+    setActivePad(padId);
+    setTimeout(() => setActivePad(null), dur);
+  }
+
+  const playSequence = useCallback(async (currentSeq: number[]) => {
+    setIsPlayingSeq(true);
+    setPlayerIdx(0);
+    await new Promise((r) => setTimeout(r, 600));
+
+    for (let i = 0; i < currentSeq.length; i++) {
+      const padId = currentSeq[i];
+      flash(padId, 400);
+      await new Promise((r) => setTimeout(r, 650));
+    }
+    setIsPlayingSeq(false);
+  }, []);
+
+  function start() {
+    setGameOver(false);
+    const firstPad = Math.floor(Math.random() * 4);
+    const initialSeq = [firstPad];
+    setSeq(initialSeq);
+    playSequence(initialSeq);
+  }
+
+  function handlePadClick(padId: number) {
+    if (isPlayingSeq || gameOver || seq.length === 0) return;
+
+    flash(padId, 250);
+
+    if (padId === seq[playerIdx]) {
+      const nextIdx = playerIdx + 1;
+      if (nextIdx === seq.length) {
+        // Round complete!
+        const currentScore = seq.length;
+        if (currentScore > highScore) setHighScore(currentScore);
+        if (currentScore >= 5) awardSticker("game:simon");
+
+        const nextSeq = [...seq, Math.floor(Math.random() * 4)];
+        setSeq(nextSeq);
+        setTimeout(() => playSequence(nextSeq), 800);
+      } else {
+        setPlayerIdx(nextIdx);
+      }
+    } else {
+      // Wrong pad
+      playNote(48, { dur: 0.6, gain: 0.8, wave: "sawtooth" });
+      setGameOver(true);
+    }
+  }
+
+  return (
+    <div className="stat-card max-w-md space-y-4 text-center">
+      <div className="flex items-center justify-between text-xs font-bold text-gray-600">
+        <span>Level: {seq.length}</span>
+        <span>Best Tune: {highScore} notes</span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 max-w-[280px] mx-auto py-2">
+        {SIMON_PADS.map((pad) => (
+          <button
+            key={pad.id}
+            type="button"
+            disabled={isPlayingSeq || gameOver}
+            onClick={() => handlePadClick(pad.id)}
+            aria-label={`${pad.name} sound button`}
+            className={`h-28 rounded-2xl border-4 text-3xl flex items-center justify-center transition-all active:scale-95 shadow-md ${
+              activePad === pad.id ? pad.active : pad.color
+            } ${isPlayingSeq ? "cursor-wait" : ""}`}
+          >
+            {pad.emoji}
+          </button>
+        ))}
+      </div>
+
+      <p className="text-sm font-semibold text-gray-700">
+        {seq.length === 0
+          ? "Tap Start Game to begin the music pattern!"
+          : isPlayingSeq
+          ? "🎶 Listen and watch the tune..."
+          : gameOver
+          ? "Good try! Tap start to try again."
+          : `Your turn! Tap note ${playerIdx + 1} of ${seq.length}`}
+      </p>
+
+      {(seq.length === 0 || gameOver) && (
+        <button type="button" onClick={start} className="btn-chunky bg-brand-500 px-6 py-2.5 text-white font-bold">
+          {gameOver ? "↺ Try Again" : "▶ Start Pattern Echo"}
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ─── 4. Fruit Catcher ───────────────────────────────────────────────────────
+const CATCH_ITEMS = ["🍎", "🍓", "🍊", "🍌", "🍇", "⭐", "🍉", "🍒", "🥝"];
+
+function FruitCatcher() {
+  const [basketX, setBasketX] = useState(50);
+  const [items, setItems] = useState<{ id: number; x: number; y: number; emoji: string }[]>([]);
+  const [score, setScore] = useState(0);
+  const [active, setActive] = useState(false);
+  const nextId = useRef(0);
+  const loopRef = useRef<number>();
+
+  const startGame = () => {
+    setScore(0);
+    setItems([]);
+    setActive(true);
+  };
+
+  useEffect(() => {
+    if (!active) return;
+    const interval = setInterval(() => {
+      setItems((prev) => [
+        ...prev,
+        {
+          id: nextId.current++,
+          x: 10 + Math.random() * 80,
+          y: 0,
+          emoji: CATCH_ITEMS[Math.floor(Math.random() * CATCH_ITEMS.length)],
+        },
+      ]);
+    }, 1100);
+    return () => clearInterval(interval);
+  }, [active]);
+
+  useEffect(() => {
+    if (!active) return;
+    const tick = () => {
+      setItems((prev) => {
+        const nextList: typeof prev = [];
+        for (const item of prev) {
+          const nextY = item.y + 1.2;
+          if (nextY >= 82 && nextY <= 94 && Math.abs(item.x - basketX) < 14) {
+            // Caught!
+            playNote(item.emoji === "⭐" ? 79 : 72, { dur: 0.2, gain: 0.7 });
+            setScore((s) => {
+              const ns = s + (item.emoji === "⭐" ? 3 : 1);
+              if (ns >= 15) awardSticker("game:catcher");
+              return ns;
+            });
+          } else if (nextY < 100) {
+            nextList.push({ ...item, y: nextY });
+          }
+        }
+        return nextList;
+      });
+      loopRef.current = requestAnimationFrame(tick);
+    };
+    loopRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (loopRef.current) cancelAnimationFrame(loopRef.current);
+    };
+  }, [active, basketX]);
+
+  return (
+    <div className="space-y-3 max-w-lg">
+      <div className="flex items-center justify-between">
+        <span className="font-bold text-gray-800">Score: {score} 🍎</span>
+        {!active ? (
+          <button type="button" onClick={startGame} className="btn-chunky bg-emerald-500 text-white px-4 py-1.5 text-xs font-bold">
+            ▶ Play Catcher
+          </button>
+        ) : (
+          <button type="button" onClick={() => setActive(false)} className="btn-chunky bg-red-500 text-white px-4 py-1.5 text-xs font-bold">
+            ⏹ Stop
+          </button>
+        )}
+      </div>
+
+      <div
+        className="relative h-[320px] rounded-3xl bg-gradient-to-b from-sky-100 to-amber-50 border-2 border-amber-200 overflow-hidden shadow-inner select-none cursor-pointer"
+        onPointerMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          const pct = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+          setBasketX(pct);
+        }}
+      >
+        {items.map((item) => (
+          <span
+            key={item.id}
+            className="absolute text-3xl pointer-events-none transition-transform"
+            style={{ left: `${item.x}%`, top: `${item.y}%`, transform: "translate(-50%, -50%)" }}
+          >
+            {item.emoji}
+          </span>
+        ))}
+
+        {/* Basket */}
+        <div
+          className="absolute bottom-2 text-4xl pointer-events-none transition-all duration-75"
+          style={{ left: `${basketX}%`, transform: "translateX(-50%)" }}
+        >
+          🧺
+        </div>
+      </div>
+      <p className="text-xs text-center text-gray-500">Move your finger or mouse across the box to move the basket!</p>
+    </div>
+  );
+}
+
+// ─── 5. Rainbow Tap (Color Speed) ──────────────────────────────────────────
+const TAP_SHAPES = [
+  { id: "red-circle", label: "Red Circle", emoji: "🔴", color: "Red" },
+  { id: "blue-circle", label: "Blue Circle", emoji: "🔵", color: "Blue" },
+  { id: "yellow-star", label: "Yellow Star", emoji: "⭐", color: "Yellow" },
+  { id: "green-square", label: "Green Square", emoji: "🟩", color: "Green" },
+  { id: "purple-heart", label: "Purple Heart", emoji: "💜", color: "Purple" },
+  { id: "orange-diamond", label: "Orange Diamond", emoji: "🔶", color: "Orange" },
+];
+
+function ColorTap() {
+  const [target, setTarget] = useState(TAP_SHAPES[0]);
+  const [grid, setGrid] = useState<typeof TAP_SHAPES>([]);
+  const [score, setScore] = useState(0);
+
+  const refresh = useCallback(() => {
+    const t = TAP_SHAPES[Math.floor(Math.random() * TAP_SHAPES.length)];
+    setTarget(t);
+    // Grid of 9 items with at least 2 targets
+    const list = Array.from({ length: 9 }, () =>
+      Math.random() < 0.4 ? t : TAP_SHAPES[Math.floor(Math.random() * TAP_SHAPES.length)]
+    );
+    setGrid(list);
+  }, []);
+
+  useEffect(() => refresh(), [refresh]);
+
+  function handleTap(idx: number) {
+    if (grid[idx].id === target.id) {
+      playNote(74, { dur: 0.2, gain: 0.8 });
+      setScore((s) => {
+        const ns = s + 1;
+        if (ns >= 12) awardSticker("game:colortap");
+        return ns;
+      });
+      // Replace tapped item
+      setGrid((prev) => {
+        const next = [...prev];
+        next[idx] = TAP_SHAPES[Math.floor(Math.random() * TAP_SHAPES.length)];
+        return next;
+      });
+    } else {
+      playNote(50, { dur: 0.3, wave: "sawtooth" });
+    }
+  }
+
+  return (
+    <div className="stat-card max-w-md space-y-4 text-center">
+      <div className="flex items-center justify-between text-xs font-bold text-gray-600">
+        <span>Target: <strong>{target.label}</strong></span>
+        <span>Score: {score}</span>
+      </div>
+
+      <div className="p-3 bg-amber-50 rounded-2xl border border-amber-200">
+        <p className="text-sm font-bold text-gray-800">Tap every:</p>
+        <p className="text-4xl mt-1">{target.emoji} <span className="text-lg font-extrabold text-amber-900">{target.label}</span></p>
+      </div>
+
+      <div className="grid grid-cols-3 gap-3 max-w-[260px] mx-auto">
+        {grid.map((item, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => handleTap(i)}
+            className="btn-chunky h-20 text-4xl bg-white border-2 border-gray-200 flex items-center justify-center hover:bg-gray-50 active:scale-90"
+          >
+            {item.emoji}
+          </button>
+        ))}
+      </div>
+
+      <button type="button" onClick={refresh} className="btn-chunky bg-gray-100 text-gray-700 px-4 py-2 text-xs font-bold">
+        🎲 New Target
+      </button>
+    </div>
+  );
+}
+
+// ─── 6. Riddle Quest ────────────────────────────────────────────────────────
+const RIDDLES = [
+  { riddle: "I have four legs and love to bark, I fetch your ball in the sunny park. What am I?", answer: "Dog", emoji: "🐶", wrong: ["Cat", "Duck", "Frog"] },
+  { riddle: "I am yellow and curved, delicious and sweet. Monkeys love to peel me and eat. What am I?", answer: "Banana", emoji: "🍌", wrong: ["Apple", "Carrot", "Lemon"] },
+  { riddle: "I shine high above in the daytime bright, giving Earth warmth and golden light. What am I?", answer: "The Sun", emoji: "☀️", wrong: ["The Moon", "A Star", "A Cloud"] },
+  { riddle: "I have no wings, but I soar up high. I'm filled with air and float through the sky. What am I?", answer: "Balloon", emoji: "🎈", wrong: ["Airplane", "Bird", "Kite"] },
+  { riddle: "I swim in the ocean with fins and a tail, I come in all sizes from tiny to whale. What am I?", answer: "Fish", emoji: "🐟", wrong: ["Turtle", "Octopus", "Duck"] },
+  { riddle: "I have two wheels and pedals to spin, wear your helmet and let the ride begin! What am I?", answer: "Bicycle", emoji: "🚲", wrong: ["Car", "Bus", "Train"] },
+  { riddle: "I have a fluffy tail and long soft ears, I love fresh carrots and hopping near. What am I?", answer: "Rabbit", emoji: "🐰", wrong: ["Dog", "Bear", "Panda"] },
+  { riddle: "I wear a hard shell wherever I roam, walking so slowly with my little home. What am I?", answer: "Turtle", emoji: "🐢", wrong: ["Snail", "Frog", "Crab"] },
+];
+
+function RiddleQuest() {
+  const [idx, setIdx] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [score, setScore] = useState(0);
+
+  const current = RIDDLES[idx % RIDDLES.length];
+  const options = shuffled([current.answer, ...current.wrong]);
+
+  function handleChoose(ans: string) {
+    if (selected) return;
+    setSelected(ans);
+    if (ans === current.answer) {
+      playNote(76, { dur: 0.3 });
+      setScore((s) => {
+        const ns = s + 1;
+        if (ns >= 5) awardSticker("game:riddles");
+        return ns;
+      });
+      say(`Correct! That is a ${current.answer}.`);
+    } else {
+      playNote(52, { dur: 0.3, wave: "sawtooth" });
+      say(`Good try! The answer is ${current.answer}.`);
+    }
+  }
+
+  function nextRiddle() {
+    setSelected(null);
+    setIdx((i) => i + 1);
+  }
+
+  return (
+    <div className="stat-card max-w-md space-y-4 text-center">
+      <div className="flex items-center justify-between text-xs font-bold text-gray-600">
+        <span>Riddle #{idx + 1}</span>
+        <span>Stars: {score} ⭐</span>
+      </div>
+
+      <div className="p-4 bg-indigo-50 rounded-2xl border border-indigo-200">
+        <p className="text-base font-extrabold text-indigo-950 leading-relaxed">
+          &ldquo;{current.riddle}&rdquo;
+        </p>
+        <button
+          type="button"
+          onClick={() => say(current.riddle)}
+          className="mt-2 text-xs font-bold text-indigo-700 hover:underline inline-flex items-center gap-1"
+        >
+          🔊 Read Riddle
+        </button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        {options.map((opt) => {
+          const isCorrect = opt === current.answer;
+          const isPicked = opt === selected;
+          return (
+            <button
+              key={opt}
+              type="button"
+              disabled={selected !== null}
+              onClick={() => handleChoose(opt)}
+              className={`btn-chunky py-3 text-sm font-bold border-2 ${
+                selected
+                  ? isCorrect
+                    ? "bg-green-100 border-green-500 text-green-900"
+                    : isPicked
+                    ? "bg-red-100 border-red-400 text-red-900"
+                    : "bg-white border-gray-200 opacity-60"
+                  : "bg-white border-gray-200 hover:border-brand-300"
+              }`}
+            >
+              {opt}
+            </button>
+          );
+        })}
+      </div>
+
+      {selected && (
+        <button type="button" onClick={nextRiddle} className="btn-chunky bg-brand-500 text-white px-5 py-2 text-sm font-bold">
+          Next Riddle ➔
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ─── 7. Bubble Pop ──────────────────────────────────────────────────────────
 interface Bubble {
   id: number;
   x: number;
@@ -288,7 +715,7 @@ function Bubbles() {
       <p className="font-semibold text-gray-700">
         Popped: {popped} {popped >= GOAL && <span className="text-green-700">· Amazing! 🎉 Keep popping if you like.</span>}
       </p>
-      <div className="relative h-[420px] overflow-hidden rounded-3xl bg-gradient-to-b from-sky-200 to-cyan-100 shadow-inner">
+      <div className="relative h-[380px] overflow-hidden rounded-3xl bg-gradient-to-b from-sky-200 to-cyan-100 shadow-inner">
         {bubbles.map((b) => (
           <button
             key={b.id}
@@ -296,7 +723,7 @@ function Bubbles() {
             aria-label="Pop the bubble"
             onClick={() => pop(b)}
             onAnimationEnd={() => setBubbles((list) => list.filter((x) => x.id !== b.id))}
-            className="absolute bottom-[-100px] rounded-full border-2 border-white/70"
+            className="absolute bottom-[-100px] rounded-full border-2 border-white/70 shadow-sm"
             style={{
               left: `${b.x}%`,
               width: b.size,
@@ -311,12 +738,11 @@ function Bubbles() {
   );
 }
 
-// ─── Calm Cloud ─────────────────────────────────────────────────────────────
-
+// ─── 8. Calm Cloud ──────────────────────────────────────────────────────────
 const PHASES = [
-  { label: "Breathe in…", scale: 1.4 },
-  { label: "Hold…", scale: 1.4 },
-  { label: "Breathe out…", scale: 0.8 },
+  { label: "Breathe in slowly… 🌸", scale: 1.4 },
+  { label: "Hold gently… ✨", scale: 1.4 },
+  { label: "Breathe out calmly… 🍃", scale: 0.8 },
 ];
 
 function Breathe() {
@@ -346,27 +772,28 @@ function Breathe() {
   return (
     <div className="stat-card flex max-w-md flex-col items-center gap-5 py-8 text-center">
       <div
-        className="flex h-40 w-40 items-center justify-center rounded-full bg-gradient-to-br from-sky-300 to-indigo-300 text-6xl shadow-lg"
+        className="flex h-44 w-44 items-center justify-center rounded-full bg-gradient-to-br from-sky-300 via-indigo-200 to-pink-200 text-6xl shadow-lg border-4 border-white"
         style={{ transform: `scale(${running ? phase.scale : 1})`, transition: "transform 4s ease-in-out" }}
-        aria-hidden="true"
       >
         ☁️
       </div>
-      <p role="status" className="text-2xl font-bold text-indigo-800">
-        {cycles >= 3 ? "Lovely and calm. 💙" : running ? phase.label : "Ready when you are."}
-      </p>
-      <p className="text-sm text-gray-600">Three slow breaths. Breathe in, hold, and out.</p>
+
+      <p className="text-xl font-bold text-gray-800">{running ? phase.label : "Take a calming breath break"}</p>
+      <p className="text-xs text-gray-500 max-w-xs">Follow the cloud as it grows and gently shrinks. 3 calm breath cycles.</p>
+
       <button
         type="button"
         onClick={() => {
-          if (cycles >= 3) setCycles(0);
-          setStep(0);
           setRunning((r) => !r);
+          setStep(0);
+          setCycles(0);
         }}
-        className="btn-chunky bg-indigo-500 px-6 py-3 text-white"
+        className={`btn-chunky px-6 py-3 font-bold text-white shadow-md ${running ? "bg-red-500" : "bg-brand-500"}`}
       >
-        {running ? "Pause" : cycles >= 3 ? "Again" : "Start"}
+        {running ? "⏹ Stop" : "▶ Start Breathing"}
       </button>
+
+      {cycles > 0 && <span className="text-xs font-bold text-indigo-700">Completed cycles: {cycles}/3</span>}
     </div>
   );
 }

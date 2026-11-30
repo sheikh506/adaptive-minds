@@ -12,7 +12,7 @@ import { awardSticker } from "@/lib/stickers";
 import { CHEERS, GENTLE_RETRIES, GREETINGS, THANKS, pick as pickOne } from "@/lib/voice-style";
 import SceneArt from "@/components/art/SceneArt";
 import VoiceToggle from "./VoiceToggle";
-import { makeUtterance, say, speechSupported, stopSpeaking } from "./voice";
+import { say, speechSupported, stopSpeaking } from "./voice";
 
 type Phase = "read" | "quiz" | "done";
 
@@ -52,7 +52,7 @@ export default function StoryReader({ story }: { story: Story }) {
   const speakFrom = useCallback(
     (pageIndex: number, from: number) => {
       if (!speechSupported()) return;
-      window.speechSynthesis.cancel();
+      stopSpeaking();
       stopRef.current = false;
       setReading(true);
       const parts = splitSentences(story.pages[pageIndex].text);
@@ -73,13 +73,11 @@ export default function StoryReader({ story }: { story: Story }) {
           return;
         }
         setSentence(i);
-        const u = makeUtterance(parts[i], { rate: 0.89, pitch: 1.0 });
-        u.onend = () => next(i + 1);
-        u.onerror = () => {
-          setReading(false);
-          setSentence(-1);
-        };
-        window.speechSynthesis.speak(u);
+        say(parts[i], {
+          onEnd: () => {
+            if (!stopRef.current) next(i + 1);
+          },
+        });
       };
       next(from);
     },
@@ -246,8 +244,7 @@ export default function StoryReader({ story }: { story: Story }) {
               aria-label="Read the question aloud"
               onClick={() => {
                 if (!speechSupported()) return;
-                window.speechSynthesis.cancel();
-                window.speechSynthesis.speak(makeUtterance([q.question, ...q.options].join(". ")));
+                say([q.question, ...q.options].join(". "));
               }}
               className="flex-shrink-0 rounded-full bg-brand-50 p-2 text-brand-700 hover:bg-brand-100"
             >

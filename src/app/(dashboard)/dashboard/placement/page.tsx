@@ -25,7 +25,7 @@ import type { DiagnosticAnswerRecord, DiagnosticResult } from "@/lib/diagnostic"
 import type { PublicExercise } from "@/lib/question-types";
 import VisualHelper from "@/components/exercises/VisualHelper";
 import Character from "@/components/art/Character";
-import { makeUtterance } from "@/components/fun/voice";
+import { say, stopSpeaking } from "@/components/fun/voice";
 
 import { cn } from "@/lib/utils";
 
@@ -131,9 +131,7 @@ export default function PlacementPage() {
   };
 
   const speak = (text: string) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(makeUtterance(text));
+    say(text);
   };
 
   return (

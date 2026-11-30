@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { makeUtterance } from "@/components/fun/voice";
+import { say, stopSpeaking } from "@/components/fun/voice";
 
 import { Volume2, Play, CheckCircle2, RotateCcw, HelpCircle, ArrowRight, Mic, Sparkles } from "lucide-react";
 
@@ -93,11 +93,9 @@ export default function PhonicsStudio() {
   const [micText, setMicText] = useState("Tap the mic and say the word!");
   const [micSuccess, setMicSuccess] = useState(false);
 
-  // Text-To-Speech phonetic reader using native speech synthesis
+  // Text-To-Speech phonetic reader using neural teacher persona
   const playSound = (text: string, rate: number = 0.8) => {
-    if (typeof window === "undefined" || !window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(makeUtterance(text, { rate, lang: accent === "US" ? "en-US" : "en-GB" }));
+    say(text, { rate, lang: accent === "US" ? "en-US" : "en-GB" });
   };
 
   const handlePhonemeClick = (p: Phoneme) => {

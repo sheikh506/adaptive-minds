@@ -68,13 +68,12 @@ export interface SharedRateLimiter {
  * @param windowMs  Window length in milliseconds.
  */
 export function createSharedRateLimiter(prefix: string, limit: number, windowMs: number): SharedRateLimiter {
-  const isTest = typeof process !== "undefined" && (
-    process.env.NODE_ENV === "test" ||
+  const isE2e = typeof process !== "undefined" && (
     process.env.E2E_TEST === "true" ||
     process.env.NEXT_PUBLIC_E2E_TEST === "true"
   );
-  const finalLimit = isTest ? 1000 : limit;
-  console.log(`[rate-limit] init ${prefix} limiter:`, { E2E_TEST: process.env.E2E_TEST, isTest, finalLimit });
+  const finalLimit = isE2e ? 1000 : limit;
+  console.log(`[rate-limit] init ${prefix} limiter:`, { E2E_TEST: process.env.E2E_TEST, isE2e, finalLimit });
   const local = makeLocalFallback(finalLimit, windowMs);
 
   function id(key: string): string {

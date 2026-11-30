@@ -23,6 +23,7 @@ import {
 import { cn } from "@/lib/utils";
 import MusicToggle from "@/components/fun/MusicToggle";
 import SfxToggle from "@/components/fun/SfxToggle";
+import VoiceToggle from "@/components/fun/VoiceToggle";
 
 const STUDENT_NAV = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Home" },
@@ -128,10 +129,19 @@ export default function DashboardSidebar({ role }: { role: string }) {
         })}
       </nav>
 
-      {/* Music + settings at bottom */}
-      <div className="space-y-1 border-t-2 border-brand-100 px-4 py-4">
-        {role === "STUDENT" && <MusicToggle />}
-        {role === "STUDENT" && <SfxToggle />}
+      {/* Audio controls + settings at bottom */}
+      <div className="space-y-2 border-t-2 border-brand-100 px-4 py-4">
+        {role === "STUDENT" && (
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <VoiceToggle compact />
+            </div>
+            <div className="flex items-center gap-2">
+              <MusicToggle />
+              <SfxToggle />
+            </div>
+          </div>
+        )}
         <Link
           href="/dashboard/settings"
           className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors"

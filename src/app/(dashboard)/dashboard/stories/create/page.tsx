@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { makeUtterance } from "@/components/fun/voice";
+import { say, stopSpeaking } from "@/components/fun/voice";
 
 import { ArrowLeft, Play, Save, CheckCircle2, Sparkles, BookOpen, Volume2, Smile } from "lucide-react";
 
@@ -125,12 +125,10 @@ export default function StoryCreator() {
   const [isNarrationPlaying, setIsNarrationPlaying] = useState(false);
 
   const speakText = (text: string) => {
-    if (typeof window === "undefined" || !window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const utter = makeUtterance(text, { rate: 0.88, lang: "en-GB" });
-    utter.onend = () => setIsNarrationPlaying(false);
     setIsNarrationPlaying(true);
-    window.speechSynthesis.speak(utter);
+    say(text, {
+      onEnd: () => setIsNarrationPlaying(false),
+    });
   };
 
   const handleSaveBook = () => {
