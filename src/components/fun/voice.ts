@@ -2,10 +2,12 @@
 
 import { bestVoice, prepareSpeech, wobble } from "@/lib/voice-style";
 import { setMusicDucked } from "@/components/fun/audio";
+import VOICE_MANIFEST from "@/lib/voice-manifest.json";
 
 const OFF_KEY = "am-voice-off";
 export const VOICE_EVENT = "am-voice-change";
 
+const PRELOADED_VOICES = VOICE_MANIFEST as Record<string, string>;
 let activeAudio: HTMLAudioElement | null = null;
 let currentPlayId = 0;
 const audioCache = new Map<string, string>();
@@ -114,9 +116,9 @@ export function say(
     window.speechSynthesis.speak(u);
   };
 
-  // Try Neural TTS Audio streaming
+  // Try pre-rendered studio teacher audio first, then Neural TTS API, then Web Speech fallback
   try {
-    const playBlobUrl = (url: string) => {
+    const playAudioUrl = (url: string) => {
       if (playId !== currentPlayId) return;
       const audio = new Audio(url);
       activeAudio = audio;
@@ -140,11 +142,19 @@ export function say(
       });
     };
 
-    if (audioCache.has(cacheKey)) {
-      playBlobUrl(audioCache.get(cacheKey)!);
+    // 1. Direct hit from pre-rendered studio teacher voice library
+    if (PRELOADED_VOICES[clean]) {
+      playAudioUrl(PRELOADED_VOICES[clean]);
       return;
     }
 
+    // 2. In-memory dynamic cache
+    if (audioCache.has(cacheKey)) {
+      playAudioUrl(audioCache.get(cacheKey)!);
+      return;
+    }
+
+    // 3. Dynamic TTS endpoint
     const ttsUrl = `/api/tts?text=${encodeURIComponent(clean)}&voice=${encodeURIComponent(preferredVoice)}`;
     fetch(ttsUrl)
       .then(async (res) => {
@@ -152,7 +162,7 @@ export function say(
         const blob = await res.blob();
         const objectUrl = URL.createObjectURL(blob);
         audioCache.set(cacheKey, objectUrl);
-        playBlobUrl(objectUrl);
+        playAudioUrl(objectUrl);
       })
       .catch(() => {
         if (playId === currentPlayId) {
