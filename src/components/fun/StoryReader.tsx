@@ -73,7 +73,7 @@ export default function StoryReader({ story }: { story: Story }) {
           return;
         }
         setSentence(i);
-        const u = makeUtterance(parts[i], { rate: 0.9, pitch: 1.05 });
+        const u = makeUtterance(parts[i], { rate: 0.89, pitch: 1.0 });
         u.onend = () => next(i + 1);
         u.onerror = () => {
           setReading(false);

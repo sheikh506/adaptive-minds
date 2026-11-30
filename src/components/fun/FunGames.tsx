@@ -158,7 +158,7 @@ const ANIMALS = [
 const ROUNDS = 6;
 
 function speak(text: string) {
-  say(text, { rate: 0.92, pitch: 1.1 });
+  say(text, { rate: 0.89, pitch: 1.0 });
 }
 
 function Animals() {

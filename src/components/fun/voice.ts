@@ -46,11 +46,14 @@ export function makeUtterance(
   text: string,
   opts: { rate?: number; pitch?: number; lang?: string } = {}
 ): SpeechSynthesisUtterance {
-  const u = new SpeechSynthesisUtterance(prepareSpeech(text));
-  u.rate = wobble(opts.rate ?? 0.95, 0.03);
-  u.pitch = wobble(opts.pitch ?? 1.05, 0.04);
+  const prepared = prepareSpeech(text);
+  const u = new SpeechSynthesisUtterance(prepared);
+  // Natural, gentle teacher cadence: unhurried (0.88 - 0.90) and warm grounded pitch (0.98 - 1.0)
+  u.rate = wobble(opts.rate ?? 0.89, 0.02);
+  u.pitch = wobble(opts.pitch ?? 0.99, 0.02);
   u.volume = 1;
-  const v = bestVoice(window.speechSynthesis.getVoices(), opts.lang);
+  const availableVoices = window.speechSynthesis.getVoices();
+  const v = bestVoice(availableVoices, opts.lang ?? "en-GB");
   if (v) {
     u.voice = v;
     u.lang = v.lang;
