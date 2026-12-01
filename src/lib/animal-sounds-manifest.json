@@ -1,0 +1,20 @@
+{
+  "cow": "/audio/animals/cow.mp3",
+  "sheep": "/audio/animals/sheep.mp3",
+  "dog": "/audio/animals/dog.ogg",
+  "cat": "/audio/animals/cat.mp3",
+  "duck": "/audio/animals/duck.mp3",
+  "frog": "/audio/animals/frog.mp3",
+  "horse": "/audio/animals/horse.mp3",
+  "pig": "/audio/animals/pig.mp3",
+  "rooster": "/audio/animals/rooster.mp3",
+  "lion": "/audio/animals/lion.mp3",
+  "bee": "/audio/animals/bee.mp3",
+  "owl": "/audio/animals/owl.mp3",
+  "turkey": "/audio/animals/turkey.mp3",
+  "bird": "/audio/animals/bird.mp3",
+  "penguin": "/audio/animals/penguin.mp3",
+  "snake": "/audio/animals/snake.ogg",
+  "mouse": "/audio/animals/mouse.ogg",
+  "cricket": "/audio/animals/cricket.ogg"
+}

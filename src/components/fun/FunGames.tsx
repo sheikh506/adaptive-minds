@@ -177,16 +177,10 @@ const ANIMALS = [
   { emoji: "🐍", name: "Snake", sound: "Hiss" },
   { emoji: "🦉", name: "Owl", sound: "Hoot" },
   { emoji: "🐭", name: "Mouse", sound: "Squeak" },
-  { emoji: "🐺", name: "Wolf", sound: "Howl" },
-  { emoji: "🐘", name: "Elephant", sound: "Pawoo" },
   { emoji: "🦃", name: "Turkey", sound: "Gobble" },
   { emoji: "🐦", name: "Bird", sound: "Chirp" },
-  { emoji: "🐵", name: "Monkey", sound: "Ooh ooh aah aah" },
-  { emoji: "🐬", name: "Dolphin", sound: "Click click" },
   { emoji: "🐧", name: "Penguin", sound: "Honk" },
-  { emoji: "🐻", name: "Bear", sound: "Growl" },
-  { emoji: "🦗", name: "Cricket", sound: "Chirp chirp" },
-  { emoji: "🦅", name: "Eagle", sound: "Screech" },
+  { emoji: "🦗", name: "Cricket", sound: "Chirp" },
 ];
 const ROUNDS = 6;
 
