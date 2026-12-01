@@ -147,7 +147,9 @@ export function say(
     preferredVoice = activePersona.accent === "UK" ? activePersona.voiceId : "en-GB-SoniaNeural";
   }
 
-  const cacheKey = `${preferredVoice}:${clean}`;
+  const edgeRate = activePersona.edgeRate ?? "-2%";
+  const edgePitch = activePersona.edgePitch ?? "+0Hz";
+  const cacheKey = `${preferredVoice}:${edgeRate}:${edgePitch}:${clean}`;
 
   // Helper for synth fallback
   const fallbackToSpeechSynthesis = () => {
@@ -207,7 +209,9 @@ export function say(
     }
 
     // 3. Dynamic TTS endpoint with neural persona
-    const ttsUrl = `/api/tts?text=${encodeURIComponent(clean)}&voice=${encodeURIComponent(preferredVoice)}`;
+    const rateParam = edgeRate ? `&rate=${encodeURIComponent(edgeRate)}` : "";
+    const pitchParam = edgePitch ? `&pitch=${encodeURIComponent(edgePitch)}` : "";
+    const ttsUrl = `/api/tts?text=${encodeURIComponent(clean)}&voice=${encodeURIComponent(preferredVoice)}${rateParam}${pitchParam}`;
     fetch(ttsUrl)
       .then(async (res) => {
         if (!res.ok) throw new Error(`TTS failed with status ${res.status}`);

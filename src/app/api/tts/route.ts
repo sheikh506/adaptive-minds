@@ -11,10 +11,13 @@ const DEFAULT_VOICE = "en-GB-SoniaNeural";
 const ALLOWED_VOICES = new Set([
   "en-GB-SoniaNeural", // UK gentle female teacher
   "en-GB-MaisieNeural", // UK lively female storyteller
+  "en-GB-LibbyNeural", // UK clear articulate narrator
   "en-GB-RyanNeural", // UK supportive male teacher
   "en-US-JennyNeural", // US cheerful female teacher
+  "en-US-AnaNeural",   // US playful & gentle companion
   "en-US-AriaNeural",  // US inspiring female coach
   "en-US-ChristopherNeural", // US encouraging male tutor
+  "en-US-GuyNeural",   // US gentle male mentor
   "en-AU-NatashaNeural", // AU upbeat female teacher
 ]);
 
@@ -41,7 +44,7 @@ export async function GET(req: NextRequest) {
     const tts = new EdgeTTS({
       voice,
       lang: voice.startsWith("en-US") ? "en-US" : voice.startsWith("en-AU") ? "en-AU" : "en-GB",
-      outputFormat: "audio-24khz-48kbitrate-mono-mp3",
+      outputFormat: "audio-24khz-96kbitrate-mono-mp3",
       saveSubtitles: false,
       rate,
       pitch,

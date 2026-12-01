@@ -13,7 +13,7 @@ import {
 
 describe("Voice Personas & Style", () => {
   it("provides rich curated teacher personas", () => {
-    expect(VOICE_PERSONAS.length).toBeGreaterThanOrEqual(6);
+    expect(VOICE_PERSONAS.length).toBeGreaterThanOrEqual(8);
     const sonia = getVoicePersona(DEFAULT_PERSONA_ID);
     expect(sonia.name).toBe("Miss Sonia");
     expect(sonia.accent).toBe("UK");
@@ -23,9 +23,21 @@ describe("Voice Personas & Style", () => {
     expect(jenny.name).toBe("Miss Jenny");
     expect(jenny.accent).toBe("US");
 
+    const ana = getVoicePersona("ana");
+    expect(ana.name).toBe("Miss Ana");
+    expect(ana.voiceId).toBe("en-US-AnaNeural");
+
+    const libby = getVoicePersona("libby");
+    expect(libby.name).toBe("Miss Libby");
+    expect(libby.voiceId).toBe("en-GB-LibbyNeural");
+
     const maisie = getVoicePersona("maisie");
     expect(maisie.name).toBe("Teacher Maisie");
     expect(maisie.accent).toBe("UK");
+
+    const guy = getVoicePersona("guy");
+    expect(guy.name).toBe("Mr. Guy");
+    expect(guy.voiceId).toBe("en-US-GuyNeural");
   });
 
   it("handles unknown or fallback personas gracefully", () => {
@@ -42,6 +54,11 @@ describe("Voice Personas & Style", () => {
     expect(prepared).not.toContain("🌟");
     expect(prepared).not.toContain("#");
     expect(prepared).toContain("Cat, dog, let's go 1!");
+
+    const mathRaw = "What is 4 + 3 = 7 and 10 - 2 = 8?";
+    const mathPrepared = prepareSpeech(mathRaw);
+    expect(mathPrepared).toContain("4 plus 3 equals 7");
+    expect(mathPrepared).toContain("10 minus 2 equals 8");
   });
 
   it("scores neural Western educator voices highly over legacy robotic ones", () => {

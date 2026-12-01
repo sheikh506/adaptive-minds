@@ -1,8 +1,11 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
 import { loadChildCompanionData } from "@/lib/parent-companion";
 import SkillMasteryMap from "@/components/dashboard/SkillMasteryMap";
+import GrowthPortfolio from "@/components/progress/GrowthPortfolio";
+import { computeGrowthProfile } from "@/lib/radar-insights";
 import { ArrowLeft } from "lucide-react";
 
 interface Props {
@@ -19,8 +22,25 @@ export default async function ChildCompanionPage({ params }: Props) {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
-  const data = await loadChildCompanionData(session.user.id, params.childId);
+  const [data, childProgress, childUser] = await Promise.all([
+    loadChildCompanionData(session.user.id, params.childId),
+    prisma.progress.findMany({
+      where: { userId: params.childId },
+      include: { topic: true },
+    }),
+    prisma.user.findUnique({
+      where: { id: params.childId },
+      select: { grade: true },
+    }),
+  ]);
+
   if (!data) notFound();
+
+  const growthProfile = computeGrowthProfile({
+    name: data.childName,
+    grade: childUser?.grade,
+    progressList: childProgress,
+  });
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6">
@@ -44,8 +64,13 @@ export default async function ChildCompanionPage({ params }: Props) {
         </div>
       </div>
 
+      {/* Holistic Growth Portfolio */}
+      <GrowthPortfolio profile={growthProfile} />
+
       {/* Skill mastery map + recommendations */}
-      <SkillMasteryMap data={data} />
+      <div className="border-t border-gray-200 pt-6">
+        <SkillMasteryMap data={data} />
+      </div>
 
       {/* Evidence disclaimer */}
       <p className="text-xs text-gray-400 border-t border-gray-100 pt-4">

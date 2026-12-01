@@ -3,6 +3,7 @@ import { Star, Zap, Flame, TrendingUp, Calculator, BookOpen, Clock, Sparkles, Re
 import { getStreakEmoji } from "@/lib/utils";
 import { companionStage } from "@/lib/game";
 import { evaluateTopicRetention } from "@/lib/spaced-repetition";
+import DailyLearningQuests from "@/components/dashboard/DailyLearningQuests";
 import type { Prisma } from "@prisma/client";
 
 type UserWithRelations = Prisma.UserGetPayload<{
@@ -119,6 +120,9 @@ export default function StudentDashboard({
           <p className="mt-2 text-center text-xs text-white/80">Missing a day is okay. Your streak forgives one rest day.</p>
         </div>
       </div>
+
+      {/* Daily Learning Quests */}
+      <DailyLearningQuests streakDays={user.streakDays} totalXP={user.totalXP} />
 
       {/* Fun tiles */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">

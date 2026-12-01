@@ -31,6 +31,7 @@ export default function VoiceToggle({
   const [persona, setPersona] = useState<VoicePersona>(VOICE_PERSONAS[0]);
   const [modalOpen, setModalOpen] = useState(false);
   const [previewingId, setPreviewingId] = useState<string | null>(null);
+  const [accentFilter, setAccentFilter] = useState<string>("ALL");
 
   useEffect(() => {
     setSupported(speechSupported());
@@ -152,9 +153,32 @@ export default function VoiceToggle({
               </button>
             </div>
 
+            {/* Accent / dialect filter tabs */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+              {[
+                { id: "ALL", label: "All Voices 🌍" },
+                { id: "UK", label: "British 🇬🇧" },
+                { id: "US", label: "American 🇺🇸" },
+                { id: "AU", label: "Australian 🇦🇺" },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setAccentFilter(tab.id)}
+                  className={`rounded-xl px-3 py-1 text-xs font-bold transition-all ${
+                    accentFilter === tab.id
+                      ? "bg-brand-500 text-white shadow-xs"
+                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
             {/* List of personas */}
-            <div className="grid gap-3 sm:grid-cols-1">
-              {VOICE_PERSONAS.map((p) => {
+            <div className="grid gap-2.5 sm:grid-cols-1">
+              {VOICE_PERSONAS.filter((p) => accentFilter === "ALL" || p.accent === accentFilter).map((p) => {
                 const isSelected = persona.id === p.id;
                 const isPreviewing = previewingId === p.id;
                 return (
