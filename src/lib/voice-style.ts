@@ -24,10 +24,40 @@ export interface VoicePersona {
 
 export const VOICE_PERSONAS: VoicePersona[] = [
   {
+    id: "jenny",
+    name: "Miss Jenny",
+    title: "Sunny Elementary Educator",
+    description: "Bright, articulate, and cheerful voice — full of high warmth, positive encouragement, and natural conversational cadence.",
+    accent: "US",
+    voiceId: "en-US-JennyNeural",
+    tag: "Sunny & Cheerful",
+    avatar: "🌟",
+    previewText: "Hi there, little learner! I'm Miss Jenny. Ready for an exciting, fun adventure in learning today?",
+    speechRate: 0.92,
+    speechPitch: 1.0,
+    edgeRate: "-1%",
+    edgePitch: "+0Hz",
+  },
+  {
+    id: "ana",
+    name: "Miss Ana",
+    title: "Playful Learning Buddy",
+    description: "Sweet, youthful, and super friendly companion specifically tuned for early learners and phonics play.",
+    accent: "US",
+    voiceId: "en-US-AnaNeural",
+    tag: "Playful & Gentle",
+    avatar: "🐥",
+    previewText: "Hey buddy! I'm Ana. We're going to have so much fun playing games and discovering new things together!",
+    speechRate: 0.92,
+    speechPitch: 1.02,
+    edgeRate: "-1%",
+    edgePitch: "+1Hz",
+  },
+  {
     id: "sonia",
     name: "Miss Sonia",
     title: "Gentle UK Primary Teacher",
-    description: "Warm, calm, and soothing British voice — perfect for gentle read-alouds, early phonics, and thoughtful problem-solving.",
+    description: "Warm, calm, and soothing British voice — perfect for gentle read-alouds, phonics blending, and thoughtful problem-solving.",
     accent: "UK",
     voiceId: "en-GB-SoniaNeural",
     tag: "Calm & Reassuring",
@@ -35,37 +65,22 @@ export const VOICE_PERSONAS: VoicePersona[] = [
     previewText: "Hello there, friend! I'm Miss Sonia. Let's take our time and explore together today.",
     speechRate: 0.89,
     speechPitch: 0.99,
-    edgeRate: "-3%",
-    edgePitch: "+0Hz",
-  },
-  {
-    id: "jenny",
-    name: "Miss Jenny",
-    title: "Sunny US Elementary Teacher",
-    description: "Bright, articulate, and cheerful American voice — full of energy, high warmth, and positive encouragement.",
-    accent: "US",
-    voiceId: "en-US-JennyNeural",
-    tag: "Sunny & Cheerful",
-    avatar: "🌟",
-    previewText: "Hi there, little learner! I'm Miss Jenny. Ready for a fun adventure in learning today?",
-    speechRate: 0.90,
-    speechPitch: 1.0,
     edgeRate: "-2%",
     edgePitch: "+0Hz",
   },
   {
-    id: "ana",
-    name: "Miss Ana",
-    title: "Playful Learning Buddy",
-    description: "Sweet, youthful, and super friendly American companion — feels like a patient and gentle older sibling.",
+    id: "ava",
+    name: "Miss Ava",
+    title: "Melodic Story Guide",
+    description: "Soft, expressive, and melodic American guide that makes storybooks and creative discovery captivating.",
     accent: "US",
-    voiceId: "en-US-AnaNeural",
-    tag: "Playful & Gentle",
-    avatar: "🐥",
-    previewText: "Hey buddy! I'm Ana. We're going to have so much fun playing and discovering new things together!",
-    speechRate: 0.91,
-    speechPitch: 1.02,
-    edgeRate: "-1%",
+    voiceId: "en-US-AvaNeural",
+    tag: "Melodic & Warm",
+    avatar: "🌸",
+    previewText: "Hello dear reader! I'm Miss Ava. Let's open our imaginations and step into wonderful stories together.",
+    speechRate: 0.90,
+    speechPitch: 1.01,
+    edgeRate: "-2%",
     edgePitch: "+1Hz",
   },
   {
@@ -86,8 +101,8 @@ export const VOICE_PERSONAS: VoicePersona[] = [
   {
     id: "libby",
     name: "Miss Libby",
-    title: "Clear & Warm UK Narrator",
-    description: "Crisp, classic British read-aloud voice with natural pacing and crystal-clear pronunciation.",
+    title: "Clear & Articulate Narrator",
+    description: "Crisp, classic British read-aloud voice with natural pacing and crystal-clear pronunciation for word blending.",
     accent: "UK",
     voiceId: "en-GB-LibbyNeural",
     tag: "Clear & Articulate",
@@ -95,19 +110,34 @@ export const VOICE_PERSONAS: VoicePersona[] = [
     previewText: "Hello there! I'm Miss Libby. Let's read, practice, and build your wonderful learning skills together.",
     speechRate: 0.89,
     speechPitch: 1.0,
-    edgeRate: "-3%",
+    edgeRate: "-2%",
     edgePitch: "+0Hz",
   },
   {
     id: "aria",
     name: "Teacher Aria",
-    title: "Inspiring US Guide",
-    description: "Engaging, dynamic American coach with clear pronunciation and enthusiastic motivation.",
+    title: "Inspiring Growth Coach",
+    description: "Engaging, dynamic coach with clear pronunciation, empowering growth-mindset feedback, and upbeat energy.",
     accent: "US",
     voiceId: "en-US-AriaNeural",
     tag: "Inspiring & Clear",
     avatar: "✨",
     previewText: "Awesome effort! I'm Teacher Aria. Every challenge you try makes your brain even stronger.",
+    speechRate: 0.91,
+    speechPitch: 1.0,
+    edgeRate: "-1%",
+    edgePitch: "+0Hz",
+  },
+  {
+    id: "emma",
+    name: "Teacher Emma",
+    title: "Curious STEM Explorer",
+    description: "Friendly, curious educator voice ideal for science labs, nature discovery, and hands-on experiments.",
+    accent: "US",
+    voiceId: "en-US-EmmaNeural",
+    tag: "Curious & Engaging",
+    avatar: "🔬",
+    previewText: "Hey young scientist! I'm Teacher Emma. Let's test our ideas, run experiments, and see what happens!",
     speechRate: 0.91,
     speechPitch: 1.0,
     edgeRate: "-1%",
@@ -129,6 +159,21 @@ export const VOICE_PERSONAS: VoicePersona[] = [
     edgePitch: "+0Hz",
   },
   {
+    id: "clara",
+    name: "Miss Clara",
+    title: "Patient Canadian Guide",
+    description: "Gentle, balanced Canadian educator with a soothing tone that builds confidence in young readers.",
+    accent: "CA",
+    voiceId: "en-CA-ClaraNeural",
+    tag: "Gentle & Balanced",
+    avatar: "🍁",
+    previewText: "Hello there! I'm Miss Clara. Take your time, think it through, and we'll learn together step by step.",
+    speechRate: 0.90,
+    speechPitch: 1.0,
+    edgeRate: "-2%",
+    edgePitch: "+0Hz",
+  },
+  {
     id: "ryan",
     name: "Mr. Ryan",
     title: "Supportive UK Educator",
@@ -140,7 +185,7 @@ export const VOICE_PERSONAS: VoicePersona[] = [
     previewText: "Hello there! I'm Mr. Ryan. Take all the time you need. We learn best when we're curious.",
     speechRate: 0.89,
     speechPitch: 0.98,
-    edgeRate: "-3%",
+    edgeRate: "-2%",
     edgePitch: "-1Hz",
   },
   {
@@ -175,7 +220,7 @@ export const VOICE_PERSONAS: VoicePersona[] = [
   },
 ];
 
-export const DEFAULT_PERSONA_ID = "sonia";
+export const DEFAULT_PERSONA_ID = "jenny";
 
 export function getVoicePersona(id?: string | null): VoicePersona {
   if (!id) return VOICE_PERSONAS[0];
@@ -227,6 +272,14 @@ export function prepareSpeech(text: string): string {
     .replace(/[\p{Extended_Pictographic}\u200d\ufe0f\u20e3]/gu, " ")
     .replace(/\s*[—–]\s*/g, ", ")
     .replace(/\.{2,}|…/g, ",")
+    // Spoken math and measurements
+    .replace(/(\d+)\s*kg\b/gi, "$1 kilograms")
+    .replace(/(\d+)\s*cm\b/gi, "$1 centimetres")
+    .replace(/(\d+)\s*°C\b/gi, "$1 degrees Celsius")
+    .replace(/(\d+)\s*°\b/gi, "$1 degrees")
+    .replace(/\b1\/2\b/g, "one half")
+    .replace(/\b1\/4\b/g, "one quarter")
+    .replace(/\b3\/4\b/g, "three quarters")
     .replace(/(\d+)\s*\+\s*(\d+)/g, "$1 plus $2")
     .replace(/(\d+)\s*[-−]\s*(\d+)/g, "$1 minus $2")
     .replace(/(\d+)\s*[×*]\s*(\d+)/g, "$1 times $2")
@@ -249,14 +302,14 @@ export function pick<T>(items: readonly T[], rng: Rng = Math.random): T {
 }
 
 /** Top-tier Western teacher voices: soft, articulate, natural educator voices. */
-const TEACHER_PREFERRED = /(aria|jenny|ana|sonia|maisie|libby|ryan|chris|guy|emma|ava|serena|allison|samantha|tessa|karen|moira|kate|zoe|google uk english female|google us english|en-gb-x-rjs#female|en-us-x-sfg#female)/i;
+const TEACHER_PREFERRED = /(aria|jenny|ana|sonia|maisie|libby|ryan|chris|guy|emma|ava|clara|natasha|serena|allison|samantha|tessa|karen|moira|kate|zoe|google uk english female|google us english|en-gb-x-rjs#female|en-us-x-sfg#female)/i;
 /** Other friendly educator / natural speech indicators. */
 const FRIENDLY = /(female|woman|natural|neural|online|enhanced|premium|siri|educator|teacher)/i;
 /** Neural / enhanced voices sound far more human than classic built-in SAPI/TTS synthesizers. */
-const NATURAL = /(natural|neural|online \(natural\)|enhanced|premium)/i;
-/** Old SAPI "desktop" and compact voices sound distinctly robotic (e.g. Microsoft Zira Desktop, Microsoft David Desktop). */
-const LEGACY = /(\bdesktop\b|compact|espeak|sapi|sample)/i;
-const HARSH = /(\bmale\b|david|mark|daniel|fred|alex|george|espeak|junior|albert|bad news|zarvox|whisper|organ|cellos|bells|bubbles)/i;
+const NATURAL = /(natural|neural|online \(natural\)|enhanced|premium|studio)/i;
+/** Old SAPI "desktop" and compact voices sound distinctly robotic (e.g. Microsoft Zira Desktop, Microsoft David Desktop, Hazel). */
+const LEGACY = /(\bdesktop\b|compact|espeak|sapi|sample|hazel|zira|david|george|susan)/i;
+const HARSH = /(\bmale\b|david|mark|fred|alex|george|espeak|junior|albert|bad news|zarvox|whisper|organ|cellos|bells|bubbles)/i;
 
 /**
  * Scores a speech voice for a friendly, soft Western teacher read-aloud. Higher is better;
@@ -268,11 +321,11 @@ export function scoreVoice(name: string, lang: string, preferLang?: string): num
   // Western English dialects (UK, US, AU, CA, IE, NZ)
   if (/en[-_](GB|US|AU|CA|IE|NZ)/i.test(lang)) score += 2;
   if (preferLang && lang.replace("_", "-").toLowerCase() === preferLang.toLowerCase()) score += 3;
-  if (NATURAL.test(name)) score += 8;
-  if (TEACHER_PREFERRED.test(name)) score += 6;
+  if (NATURAL.test(name)) score += 10;
+  if (TEACHER_PREFERRED.test(name)) score += 8;
   if (FRIENDLY.test(name)) score += 2;
-  if (LEGACY.test(name)) score -= 6;
-  if (HARSH.test(name)) score -= 5;
+  if (LEGACY.test(name)) score -= 10;
+  if (HARSH.test(name)) score -= 8;
   return score;
 }
 

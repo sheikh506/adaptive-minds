@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { say, stopSpeaking } from "@/components/fun/voice";
+import { playSfx } from "@/components/fun/sfx";
 
-import { ArrowLeft, Play, Save, CheckCircle2, Sparkles, BookOpen, Volume2, Smile } from "lucide-react";
+import { ArrowLeft, Play, Save, CheckCircle2, Sparkles, BookOpen, Volume2, Smile, Mic, Square, UserCheck, RotateCcw } from "lucide-react";
 
 interface Character {
   id: string;
@@ -123,6 +124,72 @@ export default function StoryCreator() {
 
   const [savedBooks, setSavedBooks] = useState<any[]>([]);
   const [isNarrationPlaying, setIsNarrationPlaying] = useState(false);
+
+  // Student Voice Recording States
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingTarget, setRecordingTarget] = useState<"beg" | "mid" | "end" | null>(null);
+  const [recordedAudios, setRecordedAudios] = useState<{ beg?: string; mid?: string; end?: string }>({});
+  const [playingCustomAudio, setPlayingCustomAudio] = useState<string | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const customAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  const startRecording = async (target: "beg" | "mid" | "end") => {
+    stopSpeaking();
+    if (customAudioRef.current) {
+      customAudioRef.current.pause();
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+      audioChunksRef.current = [];
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) audioChunksRef.current.push(event.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunksRef.current, { type: "audio/webm" });
+        const audioUrl = URL.createObjectURL(audioBlob);
+        setRecordedAudios((prev) => ({ ...prev, [target]: audioUrl }));
+        setIsRecording(false);
+        setRecordingTarget(null);
+        playSfx("win");
+        say("Great recording! You can listen back to your voice anytime.");
+      };
+
+      mediaRecorder.start();
+      setIsRecording(true);
+      setRecordingTarget(target);
+      playSfx("tap");
+    } catch {
+      alert("Microphone permission is required to record your voice.");
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      mediaRecorderRef.current.stream.getTracks().forEach((t) => t.stop());
+    }
+  };
+
+  const playRecordedAudio = (target: "beg" | "mid" | "end") => {
+    const url = recordedAudios[target];
+    if (!url) return;
+    stopSpeaking();
+    if (customAudioRef.current) customAudioRef.current.pause();
+
+    const audio = new Audio(url);
+    customAudioRef.current = audio;
+    setPlayingCustomAudio(target);
+    playSfx("pop");
+
+    audio.onended = () => setPlayingCustomAudio(null);
+    audio.onerror = () => setPlayingCustomAudio(null);
+    audio.play().catch(() => setPlayingCustomAudio(null));
+  };
 
   const speakText = (text: string) => {
     setIsNarrationPlaying(true);
@@ -289,22 +356,58 @@ export default function StoryCreator() {
                 />
               </div>
 
-              {/* Emotion Selector */}
-              <div>
-                <label className="block text-[10px] uppercase font-bold text-gray-400 mb-1">Panda&apos;s Emotion on this page</label>
-                <div className="flex gap-2.5">
-                  {["happy", "excited", "curious", "surprised", "sleepy"].map((em) => (
+              {/* Emotion Selector & Voice Recording */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <div>
+                  <label className="block text-[10px] uppercase font-bold text-gray-400 mb-1">{character.name}&apos;s Emotion</label>
+                  <div className="flex gap-2">
+                    {["happy", "excited", "curious", "surprised", "sleepy"].map((em) => (
+                      <button
+                        key={em}
+                        type="button"
+                        onClick={() => setBegEmotion(em)}
+                        className={`text-xs px-2.5 py-1 rounded-xl border capitalize ${
+                          begEmotion === em ? "bg-purple-600 text-white border-transparent font-bold" : "bg-white border-gray-200 text-gray-700"
+                        }`}
+                      >
+                        {em}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Voice recorder for page 1 */}
+                <div className="flex items-center gap-2">
+                  {isRecording && recordingTarget === "beg" ? (
                     <button
-                      key={em}
                       type="button"
-                      onClick={() => setBegEmotion(em)}
-                      className={`text-xs px-2.5 py-1 rounded-xl border capitalize ${
-                        begEmotion === em ? "bg-purple-600 text-white border-transparent" : "bg-white border-gray-200 text-gray-700"
+                      onClick={stopRecording}
+                      className="btn-chunky bg-red-600 text-white text-xs px-3 py-1.5 flex items-center gap-1 animate-pulse"
+                    >
+                      <Square className="h-3.5 w-3.5 fill-white" /> Stop
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => startRecording("beg")}
+                      className="btn-chunky bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs px-3 py-1.5 flex items-center gap-1 font-bold"
+                    >
+                      <Mic className="h-3.5 w-3.5" />
+                      <span>{recordedAudios.beg ? "Re-record" : "Record Page"}</span>
+                    </button>
+                  )}
+                  {recordedAudios.beg && !isRecording && (
+                    <button
+                      type="button"
+                      onClick={() => playRecordedAudio("beg")}
+                      className={`btn-chunky text-xs px-3 py-1.5 flex items-center gap-1 font-bold ${
+                        playingCustomAudio === "beg" ? "bg-emerald-600 text-white" : "bg-emerald-100 text-emerald-900"
                       }`}
                     >
-                      {em}
+                      <UserCheck className="h-3.5 w-3.5" />
+                      <span>{playingCustomAudio === "beg" ? "Playing..." : "My Voice"}</span>
                     </button>
-                  ))}
+                  )}
                 </div>
               </div>
             </div>
@@ -339,22 +442,58 @@ export default function StoryCreator() {
                 />
               </div>
 
-              {/* Emotion Selector */}
-              <div>
-                <label className="block text-[10px] uppercase font-bold text-gray-400 mb-1">Panda&apos;s Emotion on this page</label>
-                <div className="flex gap-2.5">
-                  {["happy", "excited", "curious", "surprised", "sleepy"].map((em) => (
+              {/* Emotion Selector & Voice Recording */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <div>
+                  <label className="block text-[10px] uppercase font-bold text-gray-400 mb-1">{character.name}&apos;s Emotion</label>
+                  <div className="flex gap-2">
+                    {["happy", "excited", "curious", "surprised", "sleepy"].map((em) => (
+                      <button
+                        key={em}
+                        type="button"
+                        onClick={() => setMidEmotion(em)}
+                        className={`text-xs px-2.5 py-1 rounded-xl border capitalize ${
+                          midEmotion === em ? "bg-purple-600 text-white border-transparent font-bold" : "bg-white border-gray-200 text-gray-700"
+                        }`}
+                      >
+                        {em}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Voice recorder for page 2 */}
+                <div className="flex items-center gap-2">
+                  {isRecording && recordingTarget === "mid" ? (
                     <button
-                      key={em}
                       type="button"
-                      onClick={() => setMidEmotion(em)}
-                      className={`text-xs px-2.5 py-1 rounded-xl border capitalize ${
-                        midEmotion === em ? "bg-purple-600 text-white border-transparent" : "bg-white border-gray-200 text-gray-700"
+                      onClick={stopRecording}
+                      className="btn-chunky bg-red-600 text-white text-xs px-3 py-1.5 flex items-center gap-1 animate-pulse"
+                    >
+                      <Square className="h-3.5 w-3.5 fill-white" /> Stop
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => startRecording("mid")}
+                      className="btn-chunky bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs px-3 py-1.5 flex items-center gap-1 font-bold"
+                    >
+                      <Mic className="h-3.5 w-3.5" />
+                      <span>{recordedAudios.mid ? "Re-record" : "Record Page"}</span>
+                    </button>
+                  )}
+                  {recordedAudios.mid && !isRecording && (
+                    <button
+                      type="button"
+                      onClick={() => playRecordedAudio("mid")}
+                      className={`btn-chunky text-xs px-3 py-1.5 flex items-center gap-1 font-bold ${
+                        playingCustomAudio === "mid" ? "bg-emerald-600 text-white" : "bg-emerald-100 text-emerald-900"
                       }`}
                     >
-                      {em}
+                      <UserCheck className="h-3.5 w-3.5" />
+                      <span>{playingCustomAudio === "mid" ? "Playing..." : "My Voice"}</span>
                     </button>
-                  ))}
+                  )}
                 </div>
               </div>
             </div>
@@ -389,40 +528,79 @@ export default function StoryCreator() {
                 />
               </div>
 
-              {/* Emotion Selector */}
-              <div>
-                <label className="block text-[10px] uppercase font-bold text-gray-400 mb-1">Panda&apos;s Emotion on this page</label>
-                <div className="flex gap-2.5">
-                  {["happy", "excited", "curious", "surprised", "sleepy"].map((em) => (
+              {/* Emotion Selector & Voice Recording */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <div>
+                  <label className="block text-[10px] uppercase font-bold text-gray-400 mb-1">{character.name}&apos;s Emotion</label>
+                  <div className="flex gap-2">
+                    {["happy", "excited", "curious", "surprised", "sleepy"].map((em) => (
+                      <button
+                        key={em}
+                        type="button"
+                        onClick={() => setEndEmotion(em)}
+                        className={`text-xs px-2.5 py-1 rounded-xl border capitalize ${
+                          endEmotion === em ? "bg-purple-600 text-white border-transparent font-bold" : "bg-white border-gray-200 text-gray-700"
+                        }`}
+                      >
+                        {em}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Voice recorder for page 3 */}
+                <div className="flex items-center gap-2">
+                  {isRecording && recordingTarget === "end" ? (
                     <button
-                      key={em}
                       type="button"
-                      onClick={() => setEndEmotion(em)}
-                      className={`text-xs px-2.5 py-1 rounded-xl border capitalize ${
-                        endEmotion === em ? "bg-purple-600 text-white border-transparent" : "bg-white border-gray-200 text-gray-700"
+                      onClick={stopRecording}
+                      className="btn-chunky bg-red-600 text-white text-xs px-3 py-1.5 flex items-center gap-1 animate-pulse"
+                    >
+                      <Square className="h-3.5 w-3.5 fill-white" /> Stop
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => startRecording("end")}
+                      className="btn-chunky bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs px-3 py-1.5 flex items-center gap-1 font-bold"
+                    >
+                      <Mic className="h-3.5 w-3.5" />
+                      <span>{recordedAudios.end ? "Re-record" : "Record Page"}</span>
+                    </button>
+                  )}
+                  {recordedAudios.end && !isRecording && (
+                    <button
+                      type="button"
+                      onClick={() => playRecordedAudio("end")}
+                      className={`btn-chunky text-xs px-3 py-1.5 flex items-center gap-1 font-bold ${
+                        playingCustomAudio === "end" ? "bg-emerald-600 text-white" : "bg-emerald-100 text-emerald-900"
                       }`}
                     >
-                      {em}
+                      <UserCheck className="h-3.5 w-3.5" />
+                      <span>{playingCustomAudio === "end" ? "Playing..." : "My Voice"}</span>
                     </button>
-                  ))}
+                  )}
                 </div>
               </div>
             </div>
 
             {/* Action buttons */}
-            <div className="flex gap-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               <button
+                type="button"
                 onClick={() => speakText(`${begText}. ${midText}. ${endText}`)}
                 disabled={isNarrationPlaying}
-                className="rounded-2xl border border-gray-200 font-bold px-4 py-3 text-sm hover:bg-gray-50 text-gray-700 flex items-center gap-1.5"
+                className="btn-chunky rounded-2xl border-2 border-purple-200 bg-white font-extrabold px-5 py-3 text-sm hover:bg-purple-50 text-purple-900 flex items-center justify-center gap-2 shadow-xs"
               >
-                <Volume2 className="h-4 w-4" /> Listen to Story Narration
+                <Volume2 className="h-4 w-4 text-purple-600" />
+                <span>{isNarrationPlaying ? "Reading Story..." : "Teacher Narration"}</span>
               </button>
               <button
+                type="button"
                 onClick={handleSaveBook}
-                className="flex-1 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold py-3 shadow-md text-sm transition-all"
+                className="flex-1 btn-chunky rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold py-3 shadow-md text-sm transition-all"
               >
-                Save Storybook Locally! 💾
+                Publish & Save Storybook! 📔
               </button>
             </div>
           </div>

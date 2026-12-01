@@ -23,6 +23,7 @@ import MusicToggle from "@/components/fun/MusicToggle";
 import SfxToggle from "@/components/fun/SfxToggle";
 import { playSfx } from "@/components/fun/sfx";
 import { say, stopSpeaking } from "@/components/fun/voice";
+import { VOICE_COMMAND_EVENT, type VoiceCommand } from "@/lib/voice-commands";
 import { recordQuestDone } from "@/lib/stickers";
 import {
   fetchNextQuestion,
@@ -350,12 +351,53 @@ function QuestionView({
     }
   }, [exercise.id, speech.autoRead, data.passage, data.question, data.options, interactionType, speech]);
 
-  const readQuestionAloud = () => {
+  const readQuestionAloud = useCallback(() => {
     const text = [data.passage, data.question, ...(interactionType === "multiple_choice" ? data.options : [])]
       .filter(Boolean)
       .join(". ");
     speech.speak(text);
-  };
+  }, [data.passage, data.question, data.options, interactionType, speech]);
+
+  const hint = useCallback(async () => {
+    if (hintStage >= lastStage || hintBusy || result) return;
+    setHintBusy(true);
+    try {
+      const step = await getHint(exercise.id, hintStage + 1);
+      if (step.kind === "nudge") setNudge(step.text ?? null);
+      if (step.kind === "example") setExample(step.example ?? null);
+      if (step.kind === "eliminate") {
+        const gone = step.eliminate ?? [];
+        setEliminated(gone);
+        if (selected && gone.includes(selected)) setSelected(null);
+      }
+      setHintStage(step.stage);
+      playSfx("hint");
+      if (speech.autoRead) {
+        if (step.kind === "nudge" && step.text) speech.speak(step.text);
+        if (step.kind === "example" && step.example) {
+          speech.speak(`${step.example.question} ${step.example.steps.join(" ")} The answer is ${step.example.answer}.`);
+        }
+      }
+    } catch {
+      setMsg("The hint isn't available right now.");
+    } finally {
+      setHintBusy(false);
+    }
+  }, [hintStage, lastStage, hintBusy, result, exercise.id, selected, speech]);
+
+  useEffect(() => {
+    const handleVoiceCommand = (e: CustomEvent<VoiceCommand>) => {
+      const cmd = e.detail;
+      if (!cmd) return;
+      if (cmd.type === "READ_ALOUD" || cmd.type === "REPEAT") {
+        readQuestionAloud();
+      } else if (cmd.type === "REQUEST_HINT") {
+        hint();
+      }
+    };
+    window.addEventListener(VOICE_COMMAND_EVENT as any, handleVoiceCommand as any);
+    return () => window.removeEventListener(VOICE_COMMAND_EVENT as any, handleVoiceCommand as any);
+  }, [readQuestionAloud, hint]);
 
   const submit = useCallback(() => {
     const finalAnswer =
@@ -401,32 +443,6 @@ function QuestionView({
     usedAtStart,
   ]);
 
-  async function hint() {
-    if (hintStage >= lastStage || hintBusy || result) return;
-    setHintBusy(true);
-    try {
-      const step = await getHint(exercise.id, hintStage + 1);
-      if (step.kind === "nudge") setNudge(step.text ?? null);
-      if (step.kind === "example") setExample(step.example ?? null);
-      if (step.kind === "eliminate") {
-        const gone = step.eliminate ?? [];
-        setEliminated(gone);
-        if (selected && gone.includes(selected)) setSelected(null);
-      }
-      setHintStage(step.stage);
-      playSfx("hint");
-      if (speech.autoRead) {
-        if (step.kind === "nudge" && step.text) speech.speak(step.text);
-        if (step.kind === "example" && step.example) {
-          speech.speak(`${step.example.question} ${step.example.steps.join(" ")} The answer is ${step.example.answer}.`);
-        }
-      }
-    } catch {
-      setMsg("The hint isn't available right now.");
-    } finally {
-      setHintBusy(false);
-    }
-  }
 
   // Keyboard: 1-4 choose, Enter locks in / continues
   useEffect(() => {

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCircle, Lightbulb, Pause, Play, RotateCcw, Volume2, XCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle, Lightbulb, Pause, Play, RotateCcw, Volume2, XCircle, Mic, Square, Sparkles, UserCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { splitSentences, type Story } from "@/lib/storybook";
 import { findAnswerPage, solutionSteps, storyNudge } from "@/lib/hints";
@@ -10,6 +10,7 @@ import StepByStep from "@/components/exercises/StepByStep";
 import { playSfx } from "./sfx";
 import { awardSticker } from "@/lib/stickers";
 import { CHEERS, GENTLE_RETRIES, GREETINGS, THANKS, pick as pickOne } from "@/lib/voice-style";
+import { VOICE_COMMAND_EVENT, type VoiceCommand } from "@/lib/voice-commands";
 import SceneArt from "@/components/art/SceneArt";
 import VoiceToggle from "./VoiceToggle";
 import { say, speechSupported, stopSpeaking } from "./voice";
@@ -27,9 +28,19 @@ export default function StoryReader({ story }: { story: Story }) {
   const [page, setPage] = useState(0);
   const [sentence, setSentence] = useState(-1); // sentence being read; -1 = none
   const [reading, setReading] = useState(false);
+  const [activeWordIdx, setActiveWordIdx] = useState(-1);
   const [autoTurn, setAutoTurn] = useState(true);
   const [supported, setSupported] = useState(false);
   const stopRef = useRef(false);
+
+  // Student Recording Studio states
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordedAudios, setRecordedAudios] = useState<Record<number, string>>({});
+  const [playingMyVoice, setPlayingMyVoice] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const myAudioElementRef = useRef<HTMLAudioElement | null>(null);
+  const wordTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const current = story.pages[page];
   const sentences = splitSentences(current.text);
@@ -38,8 +49,15 @@ export default function StoryReader({ story }: { story: Story }) {
   const stop = useCallback(() => {
     stopRef.current = true;
     stopSpeaking();
+    if (wordTimerRef.current) clearInterval(wordTimerRef.current);
+    if (myAudioElementRef.current) {
+      myAudioElementRef.current.pause();
+      myAudioElementRef.current.currentTime = 0;
+    }
     setReading(false);
     setSentence(-1);
+    setActiveWordIdx(-1);
+    setPlayingMyVoice(false);
   }, []);
 
   useEffect(() => {
@@ -52,7 +70,7 @@ export default function StoryReader({ story }: { story: Story }) {
   const speakFrom = useCallback(
     (pageIndex: number, from: number) => {
       if (!speechSupported()) return;
-      stopSpeaking();
+      stop();
       stopRef.current = false;
       setReading(true);
       const parts = splitSentences(story.pages[pageIndex].text);
@@ -61,6 +79,7 @@ export default function StoryReader({ story }: { story: Story }) {
         if (stopRef.current) return;
         if (i >= parts.length) {
           setSentence(-1);
+          setActiveWordIdx(-1);
           if (autoTurn && pageIndex < story.pages.length - 1) {
             setTimeout(() => {
               if (stopRef.current) return;
@@ -73,16 +92,111 @@ export default function StoryReader({ story }: { story: Story }) {
           return;
         }
         setSentence(i);
+        
+        // Dynamic karaoke word tracking
+        const words = parts[i].split(/\s+/).filter(Boolean);
+        let wordCount = 0;
+        if (wordTimerRef.current) clearInterval(wordTimerRef.current);
+        setActiveWordIdx(0);
+        const approxWordDuration = Math.max(260, Math.min(550, (parts[i].length * 60) / words.length));
+        wordTimerRef.current = setInterval(() => {
+          wordCount++;
+          if (wordCount < words.length) {
+            setActiveWordIdx(wordCount);
+          } else {
+            if (wordTimerRef.current) clearInterval(wordTimerRef.current);
+          }
+        }, approxWordDuration);
+
         say(parts[i], {
           onEnd: () => {
+            if (wordTimerRef.current) clearInterval(wordTimerRef.current);
+            setActiveWordIdx(-1);
             if (!stopRef.current) next(i + 1);
           },
         });
       };
       next(from);
     },
-    [autoTurn, story.pages]
+    [autoTurn, stop, story.pages]
   );
+
+  useEffect(() => {
+    const handleVoiceCommand = (e: CustomEvent<VoiceCommand>) => {
+      const cmd = e.detail;
+      if (!cmd) return;
+      if (cmd.type === "READ_ALOUD" || cmd.type === "REPEAT") {
+        speakFrom(page, 0);
+      } else if (cmd.type === "NEXT_QUESTION") {
+        if (page < story.pages.length - 1) {
+          setPage((p) => p + 1);
+        }
+      }
+    };
+    window.addEventListener(VOICE_COMMAND_EVENT as any, handleVoiceCommand as any);
+    return () => window.removeEventListener(VOICE_COMMAND_EVENT as any, handleVoiceCommand as any);
+  }, [page, speakFrom, story.pages.length]);
+
+  // Student Voice Recording Handlers
+  const startRecording = async () => {
+    stop();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+      audioChunksRef.current = [];
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunksRef.current, { type: "audio/webm" });
+        const audioUrl = URL.createObjectURL(audioBlob);
+        setRecordedAudios((prev) => ({ ...prev, [page]: audioUrl }));
+        setIsRecording(false);
+        playSfx("win");
+        say("Wonderful reading! You can now play your own voice recording!");
+      };
+
+      mediaRecorder.start();
+      setIsRecording(true);
+      playSfx("tap");
+    } catch {
+      alert("Microphone access is needed to record your voice reading the story.");
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      mediaRecorderRef.current.stream.getTracks().forEach((track) => track.stop());
+    }
+  };
+
+  const playMyVoice = () => {
+    stop();
+    const url = recordedAudios[page];
+    if (!url) return;
+
+    const audio = new Audio(url);
+    myAudioElementRef.current = audio;
+    setPlayingMyVoice(true);
+    playSfx("pop");
+
+    audio.onended = () => {
+      setPlayingMyVoice(false);
+    };
+    audio.onerror = () => {
+      setPlayingMyVoice(false);
+    };
+
+    audio.play().catch(() => {
+      setPlayingMyVoice(false);
+    });
+  };
 
   function goTo(n: number) {
     stop();
@@ -153,21 +267,42 @@ export default function StoryReader({ story }: { story: Story }) {
         <div className="rounded-[2rem] bg-amber-900 p-2 shadow-2xl sm:p-3">
           <div className="overflow-hidden rounded-[1.5rem] border-4 border-amber-100 bg-amber-50">
             <SceneArt key={`art-${page}`} backdrop={backdrop} scene={current.scene} className="border-b-4 border-amber-100" />
-            <div className="min-h-[9rem] space-y-1 bg-[#fffaf0] p-5 text-xl leading-relaxed sm:p-7 sm:text-2xl" aria-live="polite">
-              {sentences.map((s, i) => (
-                <button
-                  key={`${page}-${i}`}
-                  type="button"
-                  disabled={!supported}
-                  onClick={() => speakFrom(page, i)}
-                  className={cn(
-                    "mr-1 inline rounded-lg px-1 text-left font-semibold text-gray-900 transition-colors",
-                    sentence === i ? "bg-kid-sun text-brand-900" : "hover:bg-brand-50"
-                  )}
-                >
-                  {s}
-                </button>
-              ))}
+            <div className="min-h-[9rem] space-y-2 bg-[#fffaf0] p-5 text-xl leading-relaxed sm:p-7 sm:text-2xl" aria-live="polite">
+              {sentences.map((s, sIdx) => {
+                const words = s.split(/\s+/).filter(Boolean);
+                const isCurrentSentence = sentence === sIdx;
+                return (
+                  <div
+                    key={`${page}-${sIdx}`}
+                    onClick={() => speakFrom(page, sIdx)}
+                    className={cn(
+                      "cursor-pointer rounded-2xl p-2 transition-all block",
+                      isCurrentSentence
+                        ? "bg-amber-100/90 shadow-sm border-2 border-amber-300 ring-2 ring-amber-200"
+                        : "hover:bg-brand-50/70"
+                    )}
+                  >
+                    {words.map((w, wIdx) => {
+                      const isWordActive = isCurrentSentence && activeWordIdx === wIdx;
+                      return (
+                        <span
+                          key={wIdx}
+                          className={cn(
+                            "inline-block mr-1.5 transition-transform duration-150 rounded-md px-1",
+                            isWordActive
+                              ? "bg-amber-400 text-amber-950 font-black scale-110 shadow-xs"
+                              : isCurrentSentence
+                              ? "text-brand-950 font-bold"
+                              : "text-gray-900 font-semibold"
+                          )}
+                        >
+                          {w}
+                        </span>
+                      );
+                    })}
+                  </div>
+                );
+              })}
             </div>
             <div className="flex items-center justify-center gap-1.5 bg-[#fffaf0] pb-3" role="presentation">
               {story.pages.map((_, i) => (
@@ -181,21 +316,24 @@ export default function StoryReader({ story }: { story: Story }) {
         <div className="flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
-            onClick={() => goTo(Math.max(0, page - 1))}
+            onClick={() => {
+              goTo(Math.max(0, page - 1));
+            }}
             disabled={page === 0}
-            className="btn-chunky flex items-center gap-1 bg-white px-4 py-3 text-brand-700 disabled:opacity-40"
+            className="btn-chunky flex items-center gap-1 bg-white px-4 py-3 text-brand-700 disabled:opacity-40 shadow-xs"
             aria-label="Previous page"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
 
+          {/* Teacher Read-Aloud Button */}
           {supported ? (
             reading ? (
-              <button type="button" onClick={stop} className="btn-chunky flex items-center gap-2 bg-kid-coral px-6 py-3 text-lg text-white">
+              <button type="button" onClick={stop} className="btn-chunky flex items-center gap-2 bg-rose-500 px-5 py-3 text-base text-white shadow-sm">
                 <Pause className="h-5 w-5" /> Pause
               </button>
             ) : (
-              <button type="button" onClick={() => speakFrom(page, 0)} className="btn-chunky flex items-center gap-2 bg-brand-600 px-6 py-3 text-lg text-white">
+              <button type="button" onClick={() => speakFrom(page, 0)} className="btn-chunky flex items-center gap-2 bg-brand-600 hover:bg-brand-700 px-5 py-3 text-base text-white shadow-sm">
                 <Volume2 className="h-5 w-5" /> Read to me
               </button>
             )
@@ -203,8 +341,43 @@ export default function StoryReader({ story }: { story: Story }) {
             <p className="rounded-2xl bg-amber-50 px-4 py-2 text-sm font-bold text-amber-900">This device cannot read aloud, but you can read along!</p>
           )}
 
+          {/* Student Voice Record / Playback Controls */}
+          {isRecording ? (
+            <button
+              type="button"
+              onClick={stopRecording}
+              className="btn-chunky flex items-center gap-2 bg-red-600 px-5 py-3 text-base text-white shadow-md animate-pulse"
+            >
+              <Square className="h-4 w-4 fill-white" /> Stop Recording
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={startRecording}
+              className="btn-chunky flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 px-4 py-3 text-sm text-amber-950 font-black shadow-sm"
+              title="Record your own voice reading this page"
+            >
+              <Mic className="h-4 w-4" />
+              <span>{recordedAudios[page] ? "Re-record" : "Record Voice"}</span>
+            </button>
+          )}
+
+          {/* Play My Voice Button */}
+          {recordedAudios[page] && !isRecording && (
+            <button
+              type="button"
+              onClick={playMyVoice}
+              className={`btn-chunky flex items-center gap-1.5 px-4 py-3 text-sm font-black shadow-sm ${
+                playingMyVoice ? "bg-emerald-600 text-white animate-pulse" : "bg-emerald-100 text-emerald-900 hover:bg-emerald-200"
+              }`}
+            >
+              <UserCheck className="h-4 w-4" />
+              <span>{playingMyVoice ? "Playing..." : "My Voice"}</span>
+            </button>
+          )}
+
           {!last ? (
-            <button type="button" onClick={() => goTo(page + 1)} className="btn-chunky flex items-center gap-1 bg-white px-4 py-3 text-brand-700" aria-label="Next page">
+            <button type="button" onClick={() => goTo(page + 1)} className="btn-chunky flex items-center gap-1 bg-white px-4 py-3 text-brand-700 shadow-xs" aria-label="Next page">
               <ArrowRight className="h-5 w-5" />
             </button>
           ) : (

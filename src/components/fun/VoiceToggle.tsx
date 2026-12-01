@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Volume2, VolumeX, Sparkles, Check, ChevronDown, X, Play } from "lucide-react";
+import { Volume2, VolumeX, Sparkles, Check, ChevronDown, X, Play, Mic } from "lucide-react";
 import {
   VOICE_EVENT,
   getActivePersona,
@@ -13,9 +13,11 @@ import {
   stopSpeaking,
 } from "./voice";
 import { VOICE_PERSONAS, type VoicePersona } from "@/lib/voice-style";
+import VoiceCommandModal from "./VoiceCommandModal";
 
 interface VoiceToggleProps {
   showPersonaSelector?: boolean;
+  showVoiceCommands?: boolean;
   compact?: boolean;
   className?: string;
 }
@@ -23,6 +25,7 @@ interface VoiceToggleProps {
 /** Lets a child (or grown-up) switch the friendly helper voice and choose teacher personas. */
 export default function VoiceToggle({
   showPersonaSelector = true,
+  showVoiceCommands = true,
   compact = false,
   className = "",
 }: VoiceToggleProps) {
@@ -30,6 +33,7 @@ export default function VoiceToggle({
   const [supported, setSupported] = useState(false);
   const [persona, setPersona] = useState<VoicePersona>(VOICE_PERSONAS[0]);
   const [modalOpen, setModalOpen] = useState(false);
+  const [commandModalOpen, setCommandModalOpen] = useState(false);
   const [previewingId, setPreviewingId] = useState<string | null>(null);
   const [accentFilter, setAccentFilter] = useState<string>("ALL");
 
@@ -100,6 +104,19 @@ export default function VoiceToggle({
           <span>{on ? "Voice On" : "Voice Off"}</span>
         </button>
 
+        {/* Voice Commands Assistant Trigger */}
+        {showVoiceCommands && on && (
+          <button
+            type="button"
+            onClick={() => setCommandModalOpen(true)}
+            className="flex items-center gap-1 rounded-xl px-2 py-1.5 text-xs font-bold text-brand-700 hover:bg-brand-50 transition-colors"
+            title="Hands-free Voice Commands"
+          >
+            <Mic className="h-3.5 w-3.5 text-brand-600" />
+            {!compact && <span>Commands</span>}
+          </button>
+        )}
+
         {/* Persona Selector Trigger */}
         {showPersonaSelector && on && (
           <button
@@ -116,6 +133,15 @@ export default function VoiceToggle({
           </button>
         )}
       </div>
+
+      {/* Voice Commands Assistant Modal */}
+      {commandModalOpen && (
+        <VoiceCommandModal
+          isOpen={commandModalOpen}
+          onClose={() => setCommandModalOpen(false)}
+          onOpenPersonaSelector={() => setModalOpen(true)}
+        />
+      )}
 
       {/* Teacher Persona Selector Modal */}
       {modalOpen && (
