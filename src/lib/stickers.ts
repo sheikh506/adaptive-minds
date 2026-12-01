@@ -52,6 +52,10 @@ export const STICKERS: Sticker[] = [
   { id: "puzzle:pattern", emoji: "🎯", name: "Pattern Pro", how: "Finish 3 What Comes Next puzzles", group: "puzzle" },
   { id: "puzzle:odd", emoji: "🤔", name: "Odd Spotter", how: "Finish 3 Odd One Out puzzles", group: "puzzle" },
   { id: "puzzle:all", emoji: "🏆", name: "Puzzle Champion", how: "Earn all the other puzzle stickers", group: "puzzle" },
+  // Math Manipulatives
+  { id: "math:ten-frame", emoji: "🧮", name: "Ten-Frame Master", how: "Complete 5 Ten-Frame challenges", group: "puzzle" },
+  { id: "math:clock-lab", emoji: "⏰", name: "Time Teller", how: "Solve 5 Clock challenges", group: "puzzle" },
+  { id: "math:balance-scale", emoji: "⚖️", name: "Scale Balancer", how: "Balance 5 scale equations", group: "puzzle" },
   // Learning quests
   { id: "quest:first", emoji: "🏅", name: "Quest Starter", how: "Finish a learning quest", group: "quest" },
   { id: "quest:five", emoji: "🥈", name: "Quest Hero", how: "Finish 5 quests", group: "quest" },

@@ -139,8 +139,9 @@ export default function StudentDashboard({
       {/* Next-Gen Labs Row */}
       <div className="space-y-3">
         <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Interactive Laboratories & Quests 🔬</h3>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
           {[
+            { href: "/dashboard/learn/math-lab", emoji: "🧮", title: "Math Lab", sub: "Ten-Frames, Clocks & Scales", grad: "from-amber-400 to-orange-500" },
             { href: "/dashboard/learn/phonics-studio", emoji: "🧪", title: "Phonics Lab", sub: "Explore pure sounds", grad: "from-teal-400 to-emerald-500" },
             { href: "/dashboard/stories/create", emoji: "📔", title: "Story Creator", sub: "Write & narrate books", grad: "from-purple-500 to-fuchsia-500" },
             { href: "/dashboard/learn/discovery", emoji: "🧭", title: "Discovery Hub", sub: "Hands-on explorations", grad: "from-orange-400 to-amber-500" },

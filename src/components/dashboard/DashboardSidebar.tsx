@@ -19,6 +19,7 @@ import {
   Printer,
   Code2,
   Compass,
+  Calculator,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import MusicToggle from "@/components/fun/MusicToggle";
@@ -29,6 +30,7 @@ const STUDENT_NAV = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Home" },
   { href: "/dashboard/play", icon: Map, label: "Learn" },
   { href: "/dashboard/learn/pathway", icon: Compass, label: "My Pathway" },
+  { href: "/dashboard/learn/math-lab", icon: Calculator, label: "Math Lab" },
   { href: "/dashboard/learn/phonics-studio", icon: Sparkles, label: "Phonics Lab" },
   { href: "/dashboard/stories/create", icon: BookHeart, label: "Story Creator" },
   { href: "/dashboard/learn/discovery", icon: Compass, label: "Discovery Hub" },
@@ -53,6 +55,7 @@ const TEACHER_NAV = [
 const PARENT_NAV = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/dashboard/children", icon: Users, label: "My Children" },
+  { href: "/dashboard/learn/math-lab", icon: Calculator, label: "Math Lab" },
   { href: "/dashboard/learn/printables", icon: Printer, label: "Printables" },
 ];
 

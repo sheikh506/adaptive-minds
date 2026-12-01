@@ -54,6 +54,7 @@ const PATH_B_IDS = new Set([
 const PATH_A_ACTIVITIES = [
   { href: "/dashboard/learn/phonics", label: "Phonics Practice", emoji: "🔤", colour: "from-sky-400 to-blue-500" },
   { href: "/dashboard/learn/math", label: "Counting & Numbers", emoji: "🔢", colour: "from-green-400 to-emerald-500" },
+  { href: "/dashboard/learn/math-lab", label: "Math Manipulatives", emoji: "🧮", colour: "from-amber-400 to-orange-500" },
   { href: "/dashboard/learn/letters", label: "Letter Formation", emoji: "✏️", colour: "from-amber-400 to-orange-500" },
   { href: "/dashboard/fun", label: "Memory Games", emoji: "🧩", colour: "from-purple-400 to-violet-500" },
   { href: "/dashboard/learn/feelings", label: "Feelings Explorer", emoji: "💛", colour: "from-pink-400 to-rose-500" },
@@ -63,6 +64,7 @@ const PATH_A_ACTIVITIES = [
 const PATH_B_ACTIVITIES = [
   { href: "/dashboard/stories/decodable", label: "Decodable Readers", emoji: "📖", colour: "from-sky-400 to-blue-500" },
   { href: "/dashboard/learn/math", label: "Addition & Subtraction", emoji: "➕", colour: "from-green-400 to-emerald-500" },
+  { href: "/dashboard/learn/math-lab", label: "Math Manipulatives", emoji: "🧮", colour: "from-amber-400 to-orange-500" },
   { href: "/dashboard/learn/coding", label: "Early Coding", emoji: "🤖", colour: "from-indigo-400 to-violet-500" },
   { href: "/dashboard/learn/science", label: "Science Explore", emoji: "🔬", colour: "from-lime-400 to-green-500" },
   { href: "/dashboard/art/puzzles", label: "Logic Puzzles", emoji: "🧠", colour: "from-amber-400 to-orange-500" },
