@@ -1,522 +1,432 @@
 "use client";
 
-/**
- * Early Coding Module — Block-based robot sequencing.
- *
- * Educational goal: understand sequences, loops and conditionals as instructions.
- * Suitable for ages 5–7. No reading required beyond short labels.
- * No time pressure. Large touch targets. Calm feedback.
- *
- * P2 Developmental Learning — Executive function & early coding.
- */
+import { useState, useEffect, useCallback, useRef } from "react";
+import {
+  Play,
+  RotateCcw,
+  Sparkles,
+  Award,
+  ChevronRight,
+  ChevronLeft,
+  Trash2,
+  HelpCircle,
+  Plus,
+  CornerDownRight,
+  Volume2,
+  Wrench,
+  CheckCircle,
+} from "lucide-react";
+import {
+  CODING_LEVELS,
+  simulateExecution,
+  DIRECTION_ROTATION,
+  type CodingLevel,
+  type CodeBlock,
+  type ActionType,
+  type ExecutionStep,
+} from "@/lib/coding-levels";
+import { say, stopSpeaking } from "@/components/fun/voice";
+import { playSfx } from "@/components/fun/sfx";
 
-import { useState, useCallback } from "react";
-
-// ─── Types ─────────────────────────────────────────────────────────────────
-
-type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
-type Block = { id: string; type: Direction | "REPEAT" | "CLEAR"; label: string; emoji: string };
-type Cell = "empty" | "path" | "obstacle" | "gem" | "robot" | "goal";
-
-interface Level {
-  id: number;
-  title: string;
-  description: string;
-  gridSize: number;
-  grid: Cell[][];
-  robotStart: [number, number]; // [row, col]
-  goalPos: [number, number];
-  gems: [number, number][];
-  maxBlocks: number;
-  hint: string;
-}
-
-// ─── Levels ─────────────────────────────────────────────────────────────────
-
-const LEVELS: Level[] = [
-  {
-    id: 1,
-    title: "Take one step",
-    description: "Move the robot RIGHT to reach the star!",
-    gridSize: 4,
-    grid: [
-      ["empty","empty","empty","empty"],
-      ["empty","robot","empty","goal" ],
-      ["empty","empty","empty","empty"],
-      ["empty","empty","empty","empty"],
-    ],
-    robotStart: [1, 1],
-    goalPos: [1, 3],
-    gems: [],
-    maxBlocks: 3,
-    hint: "Add two RIGHT blocks.",
-  },
-  {
-    id: 2,
-    title: "Turn the corner",
-    description: "Move RIGHT then DOWN to reach the star.",
-    gridSize: 4,
-    grid: [
-      ["empty","empty","empty","empty"],
-      ["empty","robot","empty","empty"],
-      ["empty","empty","empty","empty"],
-      ["empty","empty","empty","goal" ],
-    ],
-    robotStart: [1, 1],
-    goalPos: [3, 3],
-    gems: [],
-    maxBlocks: 6,
-    hint: "Add RIGHT, RIGHT, DOWN, DOWN.",
-  },
-  {
-    id: 3,
-    title: "Collect a gem",
-    description: "Move the robot to collect the gem, then reach the star.",
-    gridSize: 5,
-    grid: [
-      ["empty","empty","empty","empty","empty"],
-      ["empty","robot","empty","gem"  ,"empty"],
-      ["empty","empty","empty","empty","empty"],
-      ["empty","empty","empty","empty","goal" ],
-      ["empty","empty","empty","empty","empty"],
-    ],
-    robotStart: [1, 1],
-    goalPos: [3, 4],
-    gems: [[1, 3]],
-    maxBlocks: 8,
-    hint: "Go RIGHT to collect the gem, then DOWN twice and RIGHT to reach the star.",
-  },
-  {
-    id: 4,
-    title: "Avoid the rocks",
-    description: "Steer around the rocks to reach the star!",
-    gridSize: 5,
-    grid: [
-      ["empty"   ,"empty"   ,"empty","empty","empty"],
-      ["empty"   ,"robot"   ,"empty","empty","empty"],
-      ["empty"   ,"obstacle","obstacle","empty","empty"],
-      ["empty"   ,"empty"   ,"empty","empty","empty"],
-      ["empty"   ,"empty"   ,"empty","goal" ,"empty"],
-    ],
-    robotStart: [1, 1],
-    goalPos: [4, 3],
-    gems: [],
-    maxBlocks: 10,
-    hint: "Go RIGHT first to get around the rocks, then DOWN and LEFT.",
-  },
-  {
-    id: 5,
-    title: "Two gems",
-    description: "Collect both gems, then reach the star.",
-    gridSize: 5,
-    grid: [
-      ["robot","empty","gem"  ,"empty","empty"],
-      ["empty","empty","empty","empty","empty"],
-      ["empty","empty","gem"  ,"empty","goal" ],
-      ["empty","empty","empty","empty","empty"],
-      ["empty","empty","empty","empty","empty"],
-    ],
-    robotStart: [0, 0],
-    goalPos: [2, 4],
-    gems: [[0, 2], [2, 2]],
-    maxBlocks: 8,
-    hint: "RIGHT twice for the first gem, DOWN twice for the second, then RIGHT twice.",
-  },
-  {
-    id: 6,
-    title: "Rock wall",
-    description: "A wall of rocks is in the way. Find a way around it!",
-    gridSize: 5,
-    grid: [
-      ["empty","empty","empty"   ,"empty","empty"],
-      ["empty","empty","obstacle","empty","empty"],
-      ["robot","empty","obstacle","empty","goal" ],
-      ["empty","empty","obstacle","empty","empty"],
-      ["empty","empty","empty"   ,"empty","empty"],
-    ],
-    robotStart: [2, 0],
-    goalPos: [2, 4],
-    gems: [],
-    maxBlocks: 10,
-    hint: "Go UP to the top row, across to the right, then DOWN to the star.",
-  },
-  {
-    id: 7,
-    title: "Zig-zag",
-    description: "Weave through the gaps in the rocks.",
-    gridSize: 5,
-    grid: [
-      ["robot"   ,"empty"   ,"empty"   ,"empty","empty"],
-      ["obstacle","obstacle","obstacle","empty","empty"],
-      ["empty"   ,"empty"   ,"empty"   ,"empty","empty"],
-      ["empty"   ,"obstacle","obstacle","obstacle","empty"],
-      ["empty"   ,"empty"   ,"empty"   ,"empty","goal" ],
-    ],
-    robotStart: [0, 0],
-    goalPos: [4, 4],
-    gems: [],
-    maxBlocks: 10,
-    hint: "Go RIGHT to the first gap, DOWN through it, then RIGHT and DOWN through the second gap.",
-  },
-  {
-    id: 8,
-    title: "Edge to edge",
-    description: "Travel from the bottom corner to the star in the top corner.",
-    gridSize: 6,
-    grid: [
-      ["empty","empty"   ,"empty","empty"   ,"empty"   ,"goal"    ],
-      ["empty","empty"   ,"empty","obstacle","empty"   ,"empty"   ],
-      ["empty","empty"   ,"empty","empty"   ,"empty"   ,"obstacle"],
-      ["empty","obstacle","empty","empty"   ,"obstacle","empty"   ],
-      ["empty","empty"   ,"empty","obstacle","empty"   ,"empty"   ],
-      ["robot","empty"   ,"obstacle","empty","empty"   ,"empty"   ],
-    ],
-    robotStart: [5, 0],
-    goalPos: [0, 5],
-    gems: [],
-    maxBlocks: 12,
-    hint: "Go UP five times along the left edge, then RIGHT five times along the top.",
-  },
-  {
-    id: 9,
-    title: "The long way round",
-    description: "Pick up the gem on your way to the star.",
-    gridSize: 5,
-    grid: [
-      ["robot"   ,"empty"   ,"empty"   ,"empty","empty"],
-      ["obstacle","obstacle","obstacle","empty","empty"],
-      ["empty"   ,"gem"     ,"empty"   ,"empty","empty"],
-      ["empty"   ,"obstacle","obstacle","obstacle","empty"],
-      ["goal"    ,"empty"   ,"empty"   ,"empty","empty"],
-    ],
-    robotStart: [0, 0],
-    goalPos: [4, 0],
-    gems: [[2, 1]],
-    maxBlocks: 12,
-    hint: "RIGHT three times to the gap, DOWN twice, LEFT three times along the row to grab the gem, then DOWN twice to the star.",
-  },
-  {
-    id: 10,
-    title: "Treasure hunt",
-    description: "Find all three gems, dodge the rocks, and reach the star!",
-    gridSize: 6,
-    grid: [
-      ["empty","empty"   ,"empty","empty"   ,"goal"    ,"empty"],
-      ["empty","empty"   ,"empty","obstacle","empty"   ,"empty"],
-      ["empty","empty"   ,"gem"  ,"empty"   ,"gem"     ,"empty"],
-      ["empty","obstacle","empty","obstacle","empty"   ,"empty"],
-      ["empty","empty"   ,"empty","empty"   ,"obstacle","empty"],
-      ["robot","empty"   ,"gem"  ,"empty"   ,"empty"   ,"empty"],
-    ],
-    robotStart: [5, 0],
-    goalPos: [0, 4],
-    gems: [[5, 2], [2, 2], [2, 4]],
-    maxBlocks: 12,
-    hint: "RIGHT twice for the first gem, UP three times for the second, RIGHT twice for the third, then UP twice to the star.",
-  },
+const AVAILABLE_ACTIONS: { type: ActionType; label: string; emoji: string; color: string; desc: string }[] = [
+  { type: "FORWARD", label: "Forward", emoji: "⬆️", color: "bg-blue-500 hover:bg-blue-600 text-white", desc: "Move 1 tile ahead" },
+  { type: "TURN_LEFT", label: "Turn Left", emoji: "↩️", color: "bg-amber-500 hover:bg-amber-600 text-white", desc: "Rotate left 90°" },
+  { type: "TURN_RIGHT", label: "Turn Right", emoji: "↪️", color: "bg-amber-500 hover:bg-amber-600 text-white", desc: "Rotate right 90°" },
+  { type: "JUMP", label: "Jump 2x", emoji: "🦘", color: "bg-emerald-500 hover:bg-emerald-600 text-white", desc: "Leap 2 tiles over water/hazards" },
+  { type: "LOOP_2X", label: "Repeat 2x", emoji: "🔁", color: "bg-purple-600 hover:bg-purple-700 text-white", desc: "Repeat inner block 2 times" },
+  { type: "LOOP_3X", label: "Repeat 3x", emoji: "🔁", color: "bg-purple-600 hover:bg-purple-700 text-white", desc: "Repeat inner block 3 times" },
+  { type: "LOOP_4X", label: "Repeat 4x", emoji: "🔁", color: "bg-purple-600 hover:bg-purple-700 text-white", desc: "Repeat inner block 4 times" },
 ];
-
-// ─── Constants ───────────────────────────────────────────────────────────────
-
-const AVAILABLE_BLOCKS: Block[] = [
-  { id: "UP",    type: "UP",    label: "Up",    emoji: "⬆️" },
-  { id: "DOWN",  type: "DOWN",  label: "Down",  emoji: "⬇️" },
-  { id: "LEFT",  type: "LEFT",  label: "Left",  emoji: "⬅️" },
-  { id: "RIGHT", type: "RIGHT", label: "Right", emoji: "➡️" },
-];
-
-const CELL_RENDER: Record<Cell, { bg: string; content: string }> = {
-  empty:    { bg: "#f8fafc", content: "" },
-  path:     { bg: "#dbeafe", content: "" },
-  obstacle: { bg: "#374151", content: "🪨" },
-  gem:      { bg: "#fef9c3", content: "💎" },
-  robot:    { bg: "#dcfce7", content: "🤖" },
-  goal:     { bg: "#fef3c7", content: "⭐" },
-};
-
-// ─── Component ──────────────────────────────────────────────────────────────
 
 export default function CodingGame() {
   const [levelIdx, setLevelIdx] = useState(0);
-  const level = LEVELS[levelIdx];
+  const [blocks, setBlocks] = useState<CodeBlock[]>([]);
+  const [isRunning, setIsRunning] = useState(false);
+  const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [robotPos, setRobotPos] = useState<[number, number]>([0, 0]);
+  const [robotFacing, setRobotFacing] = useState<"UP" | "DOWN" | "LEFT" | "RIGHT">("UP");
+  const [collectedStars, setCollectedStars] = useState<[number, number][]>([]);
+  const [executionMessage, setExecutionMessage] = useState<string>("");
+  const [levelSolved, setLevelSolved] = useState(false);
+  const [showHint, setShowHint] = useState(false);
 
-  const [program, setProgram] = useState<Block[]>([]);
-  const [running, setRunning] = useState(false);
-  const [robotPos, setRobotPos] = useState<[number, number]>(level.robotStart);
-  const [collected, setCollected] = useState<[number, number][]>([]);
-  const [status, setStatus] = useState<"idle" | "win" | "crash" | "outofbounds">("idle");
-  const [stepIdx, setStepIdx] = useState(-1);
+  // Sandbox Mode states
+  const [isSandbox, setIsSandbox] = useState(false);
+  const [customGoal, setCustomGoal] = useState<[number, number]>([0, 4]);
+  const [customStars, setCustomStars] = useState<[number, number][]>([[2, 2], [3, 1]]);
 
-  const resetLevel = useCallback((idx: number) => {
-    const l = LEVELS[idx];
-    setProgram([]);
-    setRobotPos(l.robotStart);
-    setCollected([]);
-    setStatus("idle");
-    setRunning(false);
-    setStepIdx(-1);
-  }, []);
+  const level = CODING_LEVELS[levelIdx];
 
-  function addBlock(block: Block) {
-    if (running || program.length >= level.maxBlocks) return;
-    setProgram((p) => [...p, { ...block, id: `${block.type}-${Date.now()}` }]);
-  }
+  const resetRobot = useCallback(() => {
+    stopSpeaking();
+    setIsRunning(false);
+    setActiveBlockId(null);
+    setCurrentStepIndex(0);
+    setRobotPos([...level.robotStart]);
+    setRobotFacing(level.initialFacing);
+    setCollectedStars([]);
+    setExecutionMessage("Ready to run your algorithm!");
+  }, [level.robotStart, level.initialFacing]);
 
-  function removeBlock(idx: number) {
-    if (running) return;
-    setProgram((p) => p.filter((_, i) => i !== idx));
-  }
+  // Initialize robot position on level change
+  useEffect(() => {
+    resetRobot();
+    setBlocks([]);
+    setLevelSolved(false);
+    setShowHint(false);
+    say(`${level.title}! ${level.description}`);
+  }, [levelIdx, isSandbox, resetRobot, level.title, level.description]);
 
-  async function runProgram() {
-    if (program.length === 0 || running) return;
-    setRunning(true);
-    setStatus("idle");
+  const addBlock = (type: ActionType) => {
+    if (isRunning || blocks.length >= level.maxBlocks) return;
+    const info = AVAILABLE_ACTIONS.find((a) => a.type === type)!;
+    const newBlock: CodeBlock = {
+      id: `blk-${Date.now()}-${Math.random()}`,
+      type,
+      label: info.label,
+      emoji: info.emoji,
+      subBlocks: type.startsWith("LOOP") ? [{ id: `sub-${Date.now()}`, type: "FORWARD", label: "Forward", emoji: "⬆️" }] : undefined,
+    };
+    playSfx("tap");
+    setBlocks([...blocks, newBlock]);
+  };
 
-    let [r, c] = level.robotStart;
-    const gems = new Set(level.gems.map(([gr, gc]) => `${gr},${gc}`));
-    const collectedList: [number, number][] = [];
+  const removeBlock = (id: string) => {
+    if (isRunning) return;
+    playSfx("tap");
+    setBlocks(blocks.filter((b) => b.id !== id));
+  };
 
-    for (let i = 0; i < program.length; i++) {
-      setStepIdx(i);
-      await new Promise((res) => setTimeout(res, 500));
+  const clearAllBlocks = () => {
+    if (isRunning) return;
+    playSfx("tap");
+    setBlocks([]);
+    resetRobot();
+  };
 
-      const move = program[i].type as Direction;
-      if (move === "UP")    r--;
-      if (move === "DOWN")  r++;
-      if (move === "LEFT")  c--;
-      if (move === "RIGHT") c++;
+  const runCode = async () => {
+    if (isRunning || blocks.length === 0) return;
+    resetRobot();
+    setIsRunning(true);
+    playSfx("hint");
 
-      // bounds check
-      if (r < 0 || r >= level.gridSize || c < 0 || c >= level.gridSize) {
-        setRobotPos([Math.max(0, Math.min(level.gridSize - 1, r)), Math.max(0, Math.min(level.gridSize - 1, c))]);
-        setStatus("outofbounds");
-        setRunning(false);
-        setStepIdx(-1);
+    const steps = simulateExecution(level, blocks);
+
+    for (let i = 1; i < steps.length; i++) {
+      const step = steps[i];
+      setActiveBlockId(step.blockId);
+      setCurrentStepIndex(i);
+      setRobotPos([...step.robotPos]);
+      setRobotFacing(step.facing);
+      setCollectedStars([...step.collectedStars]);
+      setExecutionMessage(step.statusMessage);
+
+      if (step.collectedStars.length > steps[i - 1].collectedStars.length) {
+        playSfx("sticker");
+      } else if (step.hitObstacle) {
+        playSfx("gentle");
+        say("Oops! The robot bumped into an obstacle. Let's debug our code blocks and try again!");
+      } else {
+        playSfx("step");
+      }
+
+      await new Promise((r) => setTimeout(r, 650));
+
+      if (step.hitObstacle) {
+        setIsRunning(false);
+        setActiveBlockId(null);
         return;
       }
 
-      // obstacle check
-      const cell = level.grid[r][c];
-      if (cell === "obstacle") {
-        setRobotPos([r, c]);
-        setStatus("crash");
-        setRunning(false);
-        setStepIdx(-1);
+      if (step.reachedGoal) {
+        setLevelSolved(true);
+        setIsRunning(false);
+        setActiveBlockId(null);
+        playSfx("correct");
+        say(`Hooray! Outstanding coding! You guided the robot to the goal flag!`);
         return;
       }
-
-      // gem collection
-      const key = `${r},${c}`;
-      if (gems.has(key)) {
-        gems.delete(key);
-        collectedList.push([r, c]);
-        setCollected([...collectedList]);
-      }
-
-      setRobotPos([r, c]);
     }
 
-    setStepIdx(-1);
-    setRunning(false);
-
-    // Check win
-    const [gr, gc] = level.goalPos;
-    const allGems = level.gems.every(([gemR, gemC]) => collectedList.some(([cr, cc]) => cr === gemR && cc === gemC));
-    if (r === gr && c === gc && allGems) {
-      setStatus("win");
+    setIsRunning(false);
+    setActiveBlockId(null);
+    if (!steps[steps.length - 1].reachedGoal) {
+      setExecutionMessage("The robot stopped before reaching the goal flag. Add more instructions!");
+      say("The robot needs more steps to reach the flag. Keep building!");
     }
-  }
-
-  // Build display grid
-  function buildDisplayGrid(): Cell[][] {
-    const g = level.grid.map((row) => [...row] as Cell[]);
-    // clear robot from original start
-    const [sr, sc] = level.robotStart;
-    if (g[sr][sc] === "robot") g[sr][sc] = "empty";
-    // clear collected gems
-    collected.forEach(([r, c]) => { if (g[r][c] === "gem") g[r][c] = "empty"; });
-    // place robot at current pos
-    const [rr, rc] = robotPos;
-    if (g[rr][rc] !== "goal" && g[rr][rc] !== "obstacle") g[rr][rc] = "robot";
-    return g;
-  }
-
-  const grid = buildDisplayGrid();
-  const cellSize = level.gridSize <= 4 ? 72 : 60;
+  };
 
   return (
-    <div style={{ fontFamily: "'Segoe UI', Arial, sans-serif", maxWidth: 720, margin: "0 auto" }}>
-      {/* Level selector */}
-      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "1rem" }}>
-        {LEVELS.map((l, i) => (
+    <div className="space-y-6">
+      {/* Level Header & Progress Navigation */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b pb-4 border-gray-100">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-700">
+              Concept: {level.concept}
+            </span>
+            <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">
+              Max Blocks: {level.maxBlocks}
+            </span>
+          </div>
+          <h2 className="text-xl font-extrabold text-gray-900 mt-1">{level.title}</h2>
+          <p className="text-xs text-gray-600 mt-0.5">{level.description}</p>
+        </div>
+
+        {/* Level Pager */}
+        <div className="flex items-center gap-2 self-start sm:self-center">
           <button
-            key={l.id}
-            onClick={() => { setLevelIdx(i); resetLevel(i); }}
+            type="button"
+            disabled={levelIdx === 0 || isRunning}
+            onClick={() => setLevelIdx((prev) => Math.max(0, prev - 1))}
+            className="rounded-xl border border-gray-200 p-2 text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed"
+            title="Previous Level"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <span className="text-xs font-extrabold text-gray-700">
+            Mission {levelIdx + 1} of {CODING_LEVELS.length}
+          </span>
+          <button
+            type="button"
+            disabled={levelIdx === CODING_LEVELS.length - 1 || isRunning}
+            onClick={() => setLevelIdx((prev) => Math.min(CODING_LEVELS.length - 1, prev + 1))}
+            className="rounded-xl border border-gray-200 p-2 text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed"
+            title="Next Level"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Main Coding Stage: Grid (Left) + Code Block Workspace (Right) */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Left: Interactive Grid Board (5 cols) */}
+        <div className="lg:col-span-5 flex flex-col items-center justify-center rounded-3xl bg-slate-900 p-5 shadow-inner border-4 border-slate-800">
+          <div
+            className="grid gap-1.5 p-2 bg-slate-950 rounded-2xl border border-slate-700 shadow-2xl"
             style={{
-              padding: "6px 14px", borderRadius: "20px", fontWeight: "bold", fontSize: "13px",
-              background: levelIdx === i ? "#4f46e5" : "#e5e7eb",
-              color: levelIdx === i ? "#fff" : "#374151",
-              border: "none", cursor: "pointer",
+              gridTemplateColumns: `repeat(${level.gridSize}, minmax(0, 1fr))`,
             }}
           >
-            Level {l.id}: {l.title}
-          </button>
-        ))}
-      </div>
+            {level.grid.map((row, rIdx) =>
+              row.map((cell, cIdx) => {
+                const isRobotHere = robotPos[0] === rIdx && robotPos[1] === cIdx;
+                const isGoal = level.goalPos[0] === rIdx && level.goalPos[1] === cIdx;
+                const isStar = level.stars.some(([sr, sc]) => sr === rIdx && sc === cIdx);
+                const isStarCollected = collectedStars.some(([cr, cc]) => cr === rIdx && cc === cIdx);
+                const isLava = cell === "lava";
+                const isWater = cell === "water";
+                const isObstacle = cell === "obstacle";
 
-      {/* Header */}
-      <div style={{ background: "linear-gradient(135deg, #4f46e5, #7c3aed)", borderRadius: "16px", padding: "14px 18px", color: "#fff", marginBottom: "1rem" }}>
-        <h2 style={{ margin: "0 0 4px", fontSize: "20px" }}>🤖 {level.title}</h2>
-        <p style={{ margin: 0, fontSize: "14px", opacity: 0.9 }}>{level.description}</p>
-      </div>
+                return (
+                  <div
+                    key={`${rIdx}-${cIdx}`}
+                    className={`relative flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-xl font-bold transition-all ${
+                      isLava
+                        ? "bg-rose-950/80 border border-rose-500/40 text-rose-300 animate-pulse"
+                        : isWater
+                        ? "bg-sky-950/80 border border-sky-400/40 text-sky-200"
+                        : isObstacle
+                        ? "bg-stone-800 border border-stone-600 text-stone-400"
+                        : "bg-slate-800/90 border border-slate-700 hover:border-slate-500"
+                    }`}
+                  >
+                    {/* Goal Flag */}
+                    {isGoal && !isRobotHere && (
+                      <span className="text-2xl animate-bounce" title="Goal Flag">
+                        🏁
+                      </span>
+                    )}
 
-      <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
-        {/* Grid */}
-        <div>
-          <p style={{ fontSize: "12px", color: "#6b7280", marginBottom: "6px", fontWeight: "bold" }}>ROBOT WORLD</p>
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: `repeat(${level.gridSize}, ${cellSize}px)`,
-            gap: "4px",
-            padding: "8px",
-            background: "#f1f5f9",
-            borderRadius: "12px",
-            border: "2px solid #e2e8f0",
-          }}>
-            {grid.flat().map((cell, idx) => {
-              const { bg, content } = CELL_RENDER[cell];
-              return (
-                <div key={idx} style={{
-                  width: cellSize, height: cellSize, background: bg,
-                  borderRadius: "8px", display: "flex", alignItems: "center",
-                  justifyContent: "center", fontSize: cellSize * 0.45,
-                  border: "1px solid #e2e8f0",
-                }}>
-                  {content}
-                </div>
-              );
-            })}
+                    {/* Star Token */}
+                    {isStar && !isStarCollected && !isRobotHere && (
+                      <span className="text-xl animate-pulse" title="Collect Star">
+                        ⭐
+                      </span>
+                    )}
+
+                    {/* Hazard icons */}
+                    {isLava && !isRobotHere && <span className="text-xl">🌋</span>}
+                    {isWater && !isRobotHere && <span className="text-xl">🌊</span>}
+                    {isObstacle && !isRobotHere && <span className="text-xl">🪨</span>}
+
+                    {/* Robot Character */}
+                    {isRobotHere && (
+                      <div
+                        className="relative z-20 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500 text-2xl shadow-lg border-2 border-white transition-transform duration-300"
+                        style={{
+                          transform: `rotate(${DIRECTION_ROTATION[robotFacing]}deg)`,
+                        }}
+                      >
+                        🤖
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Status Bar */}
+          <div className="mt-4 w-full rounded-2xl bg-slate-800 p-3 text-center text-xs font-bold text-slate-200 border border-slate-700">
+            <span>{executionMessage}</span>
           </div>
         </div>
 
-        {/* Right panel */}
-        <div style={{ flex: 1, minWidth: 220 }}>
-          {/* Block palette */}
-          <p style={{ fontSize: "12px", fontWeight: "bold", color: "#6b7280", marginBottom: "6px" }}>ADD BLOCKS TO YOUR PROGRAM</p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "1rem" }}>
-            {AVAILABLE_BLOCKS.map((b) => (
-              <button
-                key={b.id}
-                onClick={() => addBlock(b)}
-                disabled={running || program.length >= level.maxBlocks}
-                style={{
-                  width: 72, height: 72, borderRadius: "12px", fontSize: "28px",
-                  background: "#ede9fe", border: "2px solid #8b5cf6",
-                  cursor: running ? "not-allowed" : "pointer", display: "flex",
-                  flexDirection: "column", alignItems: "center", justifyContent: "center",
-                  gap: "2px", fontWeight: "bold",
-                }}
-                aria-label={`Add ${b.label} block`}
-              >
-                {b.emoji}
-                <span style={{ fontSize: "11px", color: "#6d28d9" }}>{b.label}</span>
-              </button>
-            ))}
-          </div>
-
-          {/* Program */}
-          <p style={{ fontSize: "12px", fontWeight: "bold", color: "#6b7280", marginBottom: "6px" }}>
-            YOUR PROGRAM ({program.length}/{level.maxBlocks} blocks)
-          </p>
-          <div style={{
-            minHeight: 60, padding: "8px", background: "#f8fafc",
-            borderRadius: "10px", border: "2px dashed #cbd5e1",
-            display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "0.75rem",
-          }}>
-            {program.length === 0 && (
-              <p style={{ color: "#94a3b8", fontSize: "13px", margin: "auto" }}>Tap the arrow blocks above to add steps</p>
-            )}
-            {program.map((block, i) => (
-              <button
-                key={block.id}
-                onClick={() => removeBlock(i)}
-                style={{
-                  width: 48, height: 48, borderRadius: "8px", fontSize: "22px",
-                  background: stepIdx === i ? "#fef9c3" : "#ddd6fe",
-                  border: stepIdx === i ? "3px solid #d97706" : "2px solid #8b5cf6",
-                  cursor: "pointer", transition: "all 0.2s",
-                }}
-                title="Tap to remove"
-                aria-label={`Remove ${block.label} block`}
-              >
-                {block.emoji}
-              </button>
-            ))}
-          </div>
-
-          {/* Controls */}
-          <div style={{ display: "flex", gap: "8px", marginBottom: "0.75rem" }}>
-            <button
-              onClick={runProgram}
-              disabled={running || program.length === 0}
-              style={{
-                flex: 1, padding: "10px 0", borderRadius: "10px", fontWeight: "bold",
-                fontSize: "15px", background: running ? "#94a3b8" : "#22c55e",
-                color: "#fff", border: "none", cursor: running ? "not-allowed" : "pointer",
-              }}
-            >
-              ▶ Run
-            </button>
-            <button
-              onClick={() => resetLevel(levelIdx)}
-              disabled={running}
-              style={{
-                padding: "10px 18px", borderRadius: "10px", fontWeight: "bold",
-                fontSize: "15px", background: "#f1f5f9", color: "#374151",
-                border: "2px solid #e2e8f0", cursor: running ? "not-allowed" : "pointer",
-              }}
-            >
-              ↺ Reset
-            </button>
-          </div>
-
-          {/* Status */}
-          {status === "win" && (
-            <div style={{ background: "#dcfce7", border: "2px solid #22c55e", borderRadius: "12px", padding: "12px", textAlign: "center" }}>
-              <p style={{ fontSize: "24px", margin: 0 }}>🎉</p>
-              <p style={{ fontWeight: "bold", color: "#166534", margin: "4px 0" }}>Amazing! You did it!</p>
-              {levelIdx < LEVELS.length - 1 && (
+        {/* Right: Coding Blocks Workspace (7 cols) */}
+        <div className="lg:col-span-7 flex flex-col justify-between space-y-4 rounded-3xl bg-gray-50 p-5 border border-gray-200">
+          <div>
+            <div className="flex items-center justify-between border-b pb-3 border-gray-200">
+              <div className="flex items-center gap-2">
+                <span className="text-lg font-extrabold text-gray-900">Program Sequence</span>
+                <span className="text-xs text-gray-500">
+                  ({blocks.length} / {level.maxBlocks} blocks used)
+                </span>
+              </div>
+              <div className="flex gap-2">
                 <button
-                  onClick={() => { setLevelIdx(levelIdx + 1); resetLevel(levelIdx + 1); }}
-                  style={{ marginTop: "8px", padding: "8px 20px", background: "#16a34a", color: "#fff", border: "none", borderRadius: "8px", fontWeight: "bold", cursor: "pointer" }}
+                  type="button"
+                  onClick={() => setShowHint(!showHint)}
+                  className="flex items-center gap-1 rounded-xl bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900 hover:bg-amber-200"
+                  title="Show teacher hint"
                 >
-                  Next Level →
+                  <HelpCircle className="h-3.5 w-3.5" />
+                  <span>Hint</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={clearAllBlocks}
+                  disabled={isRunning || blocks.length === 0}
+                  className="flex items-center gap-1 rounded-xl bg-gray-200 px-2.5 py-1 text-xs font-bold text-gray-700 hover:bg-gray-300 disabled:opacity-40"
+                  title="Clear all blocks"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Clear</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Hint Box */}
+            {showHint && (
+              <div className="mt-3 rounded-2xl bg-amber-50 p-3 text-xs font-medium text-amber-900 border border-amber-200 animate-in fade-in">
+                <p className="font-bold">💡 Teacher Hint:</p>
+                <p className="mt-0.5">{level.hint}</p>
+              </div>
+            )}
+
+            {/* Blocks Queue Workspace */}
+            <div className="mt-4 min-h-40 rounded-2xl bg-white p-3 border-2 border-dashed border-gray-300 flex flex-wrap gap-2 items-start content-start">
+              {blocks.length === 0 ? (
+                <div className="flex h-36 w-full flex-col items-center justify-center text-center text-xs text-gray-400">
+                  <span className="text-3xl mb-1">🧩</span>
+                  <p className="font-bold">Your code sequence is empty!</p>
+                  <p>Tap action blocks below to add instructions for your robot.</p>
+                </div>
+              ) : (
+                blocks.map((block, idx) => {
+                  const isActive = activeBlockId === block.id;
+                  const isLoop = block.type.startsWith("LOOP");
+                  return (
+                    <div
+                      key={block.id}
+                      className={`group relative flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold shadow-sm transition-all border ${
+                        isActive
+                          ? "bg-amber-400 text-amber-950 scale-105 border-amber-500 shadow-md ring-2 ring-amber-300"
+                          : isLoop
+                          ? "bg-purple-100 text-purple-900 border-purple-300"
+                          : "bg-indigo-50 text-indigo-900 border-indigo-200"
+                      }`}
+                    >
+                      <span className="text-gray-400 font-mono text-[10px]">{idx + 1}.</span>
+                      <span className="text-base">{block.emoji}</span>
+                      <span>{block.label}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeBlock(block.id)}
+                        disabled={isRunning}
+                        className="ml-1 rounded-md p-0.5 text-gray-400 hover:bg-black/10 hover:text-rose-600"
+                        title="Remove block"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  );
+                })
               )}
             </div>
-          )}
-          {status === "crash" && (
-            <div style={{ background: "#fee2e2", border: "2px solid #ef4444", borderRadius: "12px", padding: "12px", textAlign: "center" }}>
-              <p style={{ fontSize: "20px", margin: 0 }}>🪨 Oops! The robot hit a rock!</p>
-              <p style={{ fontSize: "13px", color: "#991b1b", margin: "4px 0" }}>Try a different path.</p>
-            </div>
-          )}
-          {status === "outofbounds" && (
-            <div style={{ background: "#fef3c7", border: "2px solid #d97706", borderRadius: "12px", padding: "12px", textAlign: "center" }}>
-              <p style={{ fontSize: "20px", margin: 0 }}>🚧 The robot fell off the edge!</p>
-              <p style={{ fontSize: "13px", color: "#92400e", margin: "4px 0" }}>Stay inside the grid.</p>
-            </div>
-          )}
+          </div>
 
-          {/* Hint */}
-          {status === "idle" && (
-            <details style={{ marginTop: "0.5rem" }}>
-              <summary style={{ fontSize: "13px", color: "#6d28d9", cursor: "pointer", fontWeight: "bold" }}>💡 Need a hint?</summary>
-              <p style={{ fontSize: "13px", color: "#374151", marginTop: "6px", padding: "8px", background: "#ede9fe", borderRadius: "8px" }}>{level.hint}</p>
-            </details>
-          )}
+          {/* Action Blocks Toolbox */}
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Available Action Blocks:</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {AVAILABLE_ACTIONS.filter((a) => level.allowedBlocks.includes(a.type)).map((action) => (
+                <button
+                  key={action.type}
+                  type="button"
+                  disabled={isRunning || blocks.length >= level.maxBlocks}
+                  onClick={() => addBlock(action.type)}
+                  className={`flex flex-col items-center justify-center rounded-2xl p-2.5 text-xs font-bold shadow-sm transition-transform active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${action.color}`}
+                >
+                  <span className="text-2xl mb-1">{action.emoji}</span>
+                  <span>{action.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Run & Control Buttons */}
+          <div className="flex items-center gap-3 pt-2">
+            <button
+              type="button"
+              disabled={isRunning || blocks.length === 0}
+              onClick={runCode}
+              className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-6 py-3.5 text-sm font-extrabold text-white shadow-md hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-98"
+            >
+              <Play className="h-5 w-5 fill-current" />
+              <span>{isRunning ? "Running Algorithm..." : "Run Program"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={resetRobot}
+              disabled={isRunning}
+              className="flex items-center gap-1.5 rounded-2xl border border-gray-300 bg-white px-4 py-3.5 text-xs font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-40"
+              title="Reset robot position"
+            >
+              <RotateCcw className="h-4 w-4" />
+              <span>Reset</span>
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* Level Solved Celebration Modal */}
+      {levelSolved && (
+        <div className="rounded-3xl bg-gradient-to-r from-emerald-500 to-teal-600 p-6 text-white shadow-xl animate-in fade-in space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <span className="text-4xl">🏆</span>
+              <div>
+                <h3 className="text-xl font-extrabold">Mission Complete! Great Algorithm!</h3>
+                <p className="text-xs text-emerald-100">
+                  You successfully programmed the robot to reach the target in {blocks.length} instructions!
+                </p>
+              </div>
+            </div>
+            {levelIdx < CODING_LEVELS.length - 1 && (
+              <button
+                type="button"
+                onClick={() => setLevelIdx(levelIdx + 1)}
+                className="btn-chunky bg-white px-5 py-2.5 text-xs font-extrabold text-emerald-800 hover:bg-emerald-50 shadow-md"
+              >
+                Next Mission ➔
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
